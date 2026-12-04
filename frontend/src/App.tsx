@@ -29,14 +29,19 @@ const MainApp: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Redirect logged-in users landing page access to dashboard automatically
+  // Redirect logged-in users from landing/login to dashboard, and protect auth-only tabs for guests
   React.useEffect(() => {
-    if (user && (activeTab === 'landing' || activeTab === 'login' || activeTab === 'register')) {
+    const guestAllowedTabs = ['landing', 'login', 'register', 'scan', 'smart_basket', 'my_lists'];
+    if (selectedScanResult) {
+      guestAllowedTabs.push('product_details');
+    }
+
+    if (user && (activeTab === 'landing' || activeTab === 'login')) {
       setActiveTab('dashboard');
-    } else if (!user && activeTab !== 'landing' && activeTab !== 'login' && activeTab !== 'register' && activeTab !== 'scan' && activeTab !== 'smart_basket' && activeTab !== 'my_lists') {
+    } else if (!user && !guestAllowedTabs.includes(activeTab)) {
       setActiveTab('landing');
     }
-  }, [user]);
+  }, [user, activeTab, selectedScanResult]);
 
   if (loading) {
     return (

@@ -200,7 +200,7 @@ export const SmartBasketPage: React.FC<SmartBasketPageProps> = ({ onNavigate }) 
       await smartBasketService.createShoppingList(payload);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-    } catch (err: any) {
+    } catch {
       // In guest mode or offline, fallback to saving in localStorage
       localStorage.setItem('foodlens_saved_list_guest', JSON.stringify({
         ...checklistItems,

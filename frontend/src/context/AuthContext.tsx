@@ -33,7 +33,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else {
         setUser(null);
       }
-    } catch (err) {
+    } catch {
       authService.logout();
       setUser(null);
     } finally {

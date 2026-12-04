@@ -67,3 +67,25 @@ def test_multiple_goals_scoring():
     assert any("Diabetes Warning" in f for f in factors)
     assert any("Low Sodium Goal Warning" in f for f in factors)
 
+
+def test_open_food_facts_zero_values_preserved():
+    from app.services.barcode_service import parse_open_food_facts_data
+    parsed = parse_open_food_facts_data(
+        {
+            "product_name": "Unsweetened Green Tea",
+            "nutriments": {
+                "energy-kcal_100g": 0,
+                "sugars_100g": 0.0,
+                "saturated-fat_100g": 0,
+                "sodium_100g": 0,
+                "proteins_100g": 0,
+            },
+        },
+        barcode="123456",
+    )
+    assert parsed["nutrition"]["energy_kcal"] == 0.0
+    assert parsed["nutrition"]["sugars_g"] == 0.0
+    assert parsed["nutrition"]["saturated_fat_g"] == 0.0
+    assert parsed["nutrition"]["sodium_mg"] == 0.0
+    assert parsed["nutrition"]["protein_g"] == 0.0
+

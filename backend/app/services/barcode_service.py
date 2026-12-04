@@ -88,24 +88,36 @@ async def fetch_product_by_barcode(barcode: str) -> Optional[Dict[str, Any]]:
         }
     }
 
+def _first_present(d: Dict[str, Any], *keys: str) -> Optional[float]:
+    """Return the first non-None numeric value for keys (preserving valid 0 / 0.0 values)."""
+    for k in keys:
+        val = d.get(k)
+        if val is not None:
+            try:
+                return float(val)
+            except (TypeError, ValueError):
+                continue
+    return None
+
+
 def parse_open_food_facts_data(product_raw: Dict[str, Any], barcode: str) -> Dict[str, Any]:
     """Normalize raw Open Food Facts payload into FoodLens standardized format."""
     nutriments = product_raw.get("nutriments", {})
     
-    # Extract nutrition per 100g/ml
-    energy_kcal = (
-        nutriments.get("energy-kcal_100g")
-        or nutriments.get("energy-kcal_value")
-        or nutriments.get("energy_100g", 0) / 4.184 if nutriments.get("energy_100g") else None
-    )
+    # Extract nutrition per 100g/ml (preserving 0.0 values)
+    energy_kcal = _first_present(nutriments, "energy-kcal_100g", "energy-kcal_value")
+    if energy_kcal is None:
+        energy_kj = _first_present(nutriments, "energy_100g")
+        if energy_kj is not None:
+            energy_kcal = energy_kj / 4.184
     
-    sugars_g = nutriments.get("sugars_100g") or nutriments.get("sugars_value")
-    carbohydrates_g = nutriments.get("carbohydrates_100g") or nutriments.get("carbohydrates_value")
-    fat_g = nutriments.get("fat_100g") or nutriments.get("fat_value")
-    saturated_fat_g = nutriments.get("saturated-fat_100g") or nutriments.get("saturated-fat_value")
-    trans_fat_g = nutriments.get("trans-fat_100g") or nutriments.get("trans-fat_value")
-    protein_g = nutriments.get("proteins_100g") or nutriments.get("proteins_value")
-    fiber_g = nutriments.get("fiber_100g") or nutriments.get("fiber_value")
+    sugars_g = _first_present(nutriments, "sugars_100g", "sugars_value")
+    carbohydrates_g = _first_present(nutriments, "carbohydrates_100g", "carbohydrates_value")
+    fat_g = _first_present(nutriments, "fat_100g", "fat_value")
+    saturated_fat_g = _first_present(nutriments, "saturated-fat_100g", "saturated-fat_value")
+    trans_fat_g = _first_present(nutriments, "trans-fat_100g", "trans-fat_value")
+    protein_g = _first_present(nutriments, "proteins_100g", "proteins_value")
+    fiber_g = _first_present(nutriments, "fiber_100g", "fiber_value")
     
     # Convert salt or sodium to sodium_mg
     sodium_mg = nutriments.get("sodium_100g")

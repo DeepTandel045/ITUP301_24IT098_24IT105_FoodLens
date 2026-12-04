@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { smartBasketService } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import type { ShoppingList, IndianFoodItem, ShoppingListItem } from '../types';
 import {
   ShoppingBag,
@@ -17,10 +18,13 @@ interface MyListsPageProps {
 }
 
 export const MyListsPage: React.FC<MyListsPageProps> = ({ onNavigate }) => {
+  const { user } = useAuth();
   const [lists, setLists] = useState<ShoppingList[]>([]);
   const [selectedList, setSelectedList] = useState<ShoppingList | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isOffline, setIsOffline] = useState<boolean>(!navigator.onLine);
+
+  const cacheKey = user ? `foodlens_saved_lists_cache_user_${user.id}` : 'foodlens_saved_lists_cache_guest';
 
   // Add Item Picker Modal state (Gen-Z / Global Packaged / Indian Staples + Custom)
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
@@ -33,6 +37,41 @@ export const MyListsPage: React.FC<MyListsPageProps> = ({ onNavigate }) => {
   const [customName, setCustomName] = useState('');
   const [customPack, setCustomPack] = useState('1 pack');
   const [customPrice, setCustomPrice] = useState('120');
+
+  const checkLocalCache = useCallback(() => {
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      try {
+        const parsed = JSON.parse(cached);
+        setLists(parsed);
+        setSelectedList(parsed.length > 0 ? parsed[0] : null);
+      } catch (e) {
+        console.error(e);
+        setLists([]);
+        setSelectedList(null);
+      }
+    } else {
+      setLists([]);
+      setSelectedList(null);
+    }
+  }, [cacheKey]);
+
+  const fetchLists = useCallback(async () => {
+    setLoading(true);
+    // Clean up legacy shared cache key so lists never leak across accounts
+    localStorage.removeItem('foodlens_saved_lists_cache');
+    try {
+      const serverLists = await smartBasketService.getShoppingLists();
+      const safeLists = Array.isArray(serverLists) ? serverLists : [];
+      setLists(safeLists);
+      setSelectedList(safeLists.length > 0 ? safeLists[0] : null);
+      localStorage.setItem(cacheKey, JSON.stringify(safeLists));
+    } catch {
+      checkLocalCache();
+    } finally {
+      setLoading(false);
+    }
+  }, [cacheKey, checkLocalCache]);
 
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);
@@ -47,38 +86,7 @@ export const MyListsPage: React.FC<MyListsPageProps> = ({ onNavigate }) => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, []);
-
-  const fetchLists = async () => {
-    setLoading(true);
-    try {
-      const serverLists = await smartBasketService.getShoppingLists();
-      if (serverLists && serverLists.length > 0) {
-        setLists(serverLists);
-        setSelectedList(serverLists[0]);
-        localStorage.setItem('foodlens_saved_lists_cache', JSON.stringify(serverLists));
-      } else {
-        checkLocalCache();
-      }
-    } catch {
-      checkLocalCache();
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const checkLocalCache = () => {
-    const cached = localStorage.getItem('foodlens_saved_lists_cache');
-    if (cached) {
-      try {
-        const parsed = JSON.parse(cached);
-        setLists(parsed);
-        if (parsed.length > 0) setSelectedList(parsed[0]);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  };
+  }, [fetchLists]);
 
   const openAddItemModal = async () => {
     setShowAddModal(true);
@@ -99,7 +107,7 @@ export const MyListsPage: React.FC<MyListsPageProps> = ({ onNavigate }) => {
     setSelectedList(updatedList);
     setLists(prev => {
       const next = prev.map(l => (l.id === updatedList.id ? updatedList : l));
-      localStorage.setItem('foodlens_saved_lists_cache', JSON.stringify(next));
+      localStorage.setItem(cacheKey, JSON.stringify(next));
       return next;
     });
   };
@@ -226,10 +234,14 @@ export const MyListsPage: React.FC<MyListsPageProps> = ({ onNavigate }) => {
     if (!window.confirm('Delete this shopping checklist?')) return;
     try {
       await smartBasketService.deleteShoppingList(listId);
-      setLists(prev => prev.filter(l => l.id !== listId));
-      if (selectedList?.id === listId) {
-        setSelectedList(null);
-      }
+      setLists(prev => {
+        const next = prev.filter(l => l.id !== listId);
+        localStorage.setItem(cacheKey, JSON.stringify(next));
+        if (selectedList?.id === listId) {
+          setSelectedList(next.length > 0 ? next[0] : null);
+        }
+        return next;
+      });
     } catch (err) {
       console.error(err);
     }

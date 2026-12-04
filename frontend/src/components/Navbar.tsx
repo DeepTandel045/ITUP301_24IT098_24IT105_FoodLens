@@ -4,6 +4,7 @@ import {
   Scan, 
   LayoutDashboard, 
   ShoppingBag, 
+  ShoppingCart,
   History as HistoryIcon, 
   User as UserIcon, 
   LogOut, 
@@ -24,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
     { id: 'smart_basket', label: 'Smart Basket', icon: ShoppingBag, authRequired: false },
     { id: 'scan', label: 'Scan Food', icon: Scan, authRequired: false },
     { id: 'my_lists', label: 'My Lists', icon: Sparkles, authRequired: false },
+    { id: 'basket', label: 'Scan Basket', icon: ShoppingCart, authRequired: true },
     { id: 'compare', label: 'Compare', icon: GitCompare, authRequired: true },
     { id: 'history', label: 'History', icon: HistoryIcon, authRequired: true },
   ];

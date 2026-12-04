@@ -19,6 +19,8 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
   const qrCodeInstanceRef = useRef<Html5Qrcode | null>(null);
   const isStoppingRef = useRef<boolean>(false);
   const manualInputRef = useRef<HTMLInputElement | null>(null);
+  const onScanSuccessRef = useRef(onScanSuccess);
+  onScanSuccessRef.current = onScanSuccess;
 
   // Quick test sample barcodes from verified database
   const sampleBarcodes = [
@@ -48,7 +50,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
         if (el) {
           await scanner.clear();
         }
-      } catch (err) {
+      } catch {
         // Safe ignore
       }
       qrCodeInstanceRef.current = null;
@@ -115,14 +117,14 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
               onScanSuccess(decoded.trim());
               return;
             }
-          } catch (err) {
+          } catch {
             setError('Could not read barcode in this snapshot. Please center the barcode lines directly inside the green box or enter numbers below.');
           } finally {
             setIsCapturing(false);
           }
         }, 'image/png');
       }
-    } catch (err) {
+    } catch {
       setIsCapturing(false);
       setError('Snapshot failed. Please try again or type the barcode manually.');
     }
@@ -134,6 +136,11 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
 
       const initScanner = async () => {
         try {
+          if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+            setError('Live camera requires HTTPS on mobile browsers. Use an HTTPS URL (e.g. Vercel / tunnel) or enter the barcode manually below.');
+            return;
+          }
+
           // If already running, don't duplicate
           if (qrCodeInstanceRef.current?.isScanning) return;
 
@@ -146,20 +153,37 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
             aspectRatio: 1.333333
           };
 
-          await qrScanner.start(
-            { facingMode: 'environment' },
-            config,
-            (decodedText) => {
-              if (isMounted) {
-                stopScanner().then(() => {
-                  onScanSuccess(decodedText.trim());
-                });
-              }
-            },
-            () => {
-              // Frame decode tick (continuous auto-detect)
+          const handleDecode = (decodedText: string) => {
+            if (isMounted) {
+              stopScanner().then(() => {
+                onScanSuccessRef.current(decodedText.trim());
+              });
             }
-          );
+          };
+
+          try {
+            await qrScanner.start(
+              { facingMode: 'environment' },
+              config,
+              handleDecode,
+              () => {
+                // Frame decode tick (continuous auto-detect)
+              }
+            );
+          } catch {
+            // Fallback: pick available camera ID if facingMode constraint is rejected by device
+            const cameras = await Html5Qrcode.getCameras();
+            if (!cameras || cameras.length === 0) {
+              throw new Error('No camera devices found');
+            }
+            const backCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[cameras.length - 1];
+            await qrScanner.start(
+              backCam.id,
+              config,
+              handleDecode,
+              () => {}
+            );
+          }
 
           if (isMounted) {
             setIsCameraActive(true);
@@ -170,7 +194,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
             setError(
               err?.name === 'NotAllowedError' || err?.message?.includes('Permission denied')
                 ? 'Camera access was denied. Please allow camera permissions in browser settings or enter barcode manually below.'
-                : 'Unable to start camera. Please enter barcode numbers manually below.'
+                : 'Unable to start camera on this device/connection. Please enter barcode numbers manually below.'
             );
           }
         }

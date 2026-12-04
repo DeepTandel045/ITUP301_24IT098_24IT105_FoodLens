@@ -40,7 +40,20 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
   const [altsLoading, setAltsLoading] = useState(true);
   const [expandedAltKey, setExpandedAltKey] = useState<string | null>(null);
   const [addedToBasket, setAddedToBasket] = useState(false);
+  const [basketMsg, setBasketMsg] = useState<string>('');
   const [selectedIngredient, setSelectedIngredient] = useState<IngredientDetail | null>(null);
+
+  // Sync local editable fields whenever the displayed product changes
+  useEffect(() => {
+    setCurrentName(product.name);
+    setCurrentBrand(product.brand);
+    setEditNameVal(product.name);
+    setEditBrandVal(product.brand);
+    setIsEditingName(false);
+    setExpandedAltKey(null);
+    setAddedToBasket(false);
+    setBasketMsg('');
+  }, [product.id, product.name, product.brand]);
 
   useEffect(() => {
     if (product.id) {
@@ -55,12 +68,17 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
   }, [product.id]);
 
   const handleAddToBasket = async () => {
+    setBasketMsg('');
     try {
       await basketService.addItem(product.id, 1);
       setAddedToBasket(true);
       setTimeout(() => setAddedToBasket(false), 2500);
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        setBasketMsg('Sign in to save scanned products to your Scan Basket.');
+      } else {
+        setBasketMsg('Could not add item to basket right now. Please try again.');
+      }
     }
   };
 
@@ -90,34 +108,124 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
 
     return rawList.map((ing, idx) => {
       const lower = ing.toLowerCase();
-      if (lower.includes('ins 322') || lower.includes('lecithin')) {
+      if (lower.includes('ins 322') || lower.includes('322') || lower.includes('lecithin')) {
         return {
           name: 'INS 322 (Lecithin)',
           code: 'INS 322',
           category: 'Emulsifier',
-          description: 'An emulsifier derived from soybeans or sunflower used to keep fats and liquids smoothly blended.',
+          description: 'Natural fat emulsifier derived from soybeans or sunflower used to keep water and oils blended smoothly.',
           purpose: 'Improves food texture, moisture retention, and shelf stability.',
-          profileImpact: 'Generally safe and not a major concern for your selected goal profile.',
+          profileImpact: 'Common allergen source if derived from soy; otherwise generally well tolerated.',
           isConcern: false
         };
-      } else if (lower.includes('sugar') || lower.includes('syrup')) {
+      } else if (lower.includes('ins 415') || lower.includes('415') || lower.includes('xanthan')) {
+        return {
+          name: 'INS 415 (Xanthan Gum)',
+          code: 'INS 415',
+          category: 'Stabilizer / Thickener',
+          description: 'Polysaccharide produced by fermentation to thicken liquids and prevent separation.',
+          purpose: 'Adds smooth viscosity in sauces, dressings, and gluten-free products.',
+          profileImpact: 'Generally safe; large amounts may cause mild digestive bloating in sensitive users.',
+          isConcern: false
+        };
+      } else if (lower.includes('ins 211') || lower.includes('211') || lower.includes('benzoate')) {
+        return {
+          name: 'INS 211 (Sodium Benzoate)',
+          code: 'INS 211',
+          category: 'Preservative',
+          description: 'Antimicrobial preservative inhibiting yeast, mold, and bacteria in acidic foods and drinks.',
+          purpose: 'Extends shelf life in sodas, juices, and sauces.',
+          profileImpact: '⚠ Synthetic preservative — best kept occasional in whole-food diets.',
+          isConcern: true
+        };
+      } else if (lower.includes('ins 330') || lower.includes('330') || lower.includes('citric acid')) {
+        return {
+          name: 'INS 330 (Citric Acid)',
+          code: 'INS 330',
+          category: 'Acidity Regulator',
+          description: 'Weak organic acid naturally occurring in citrus fruits that adds tartness and antioxidant protection.',
+          purpose: 'Balances flavor and preserves freshness.',
+          profileImpact: 'Generally safe for most dietary goals.',
+          isConcern: false
+        };
+      } else if (lower.includes('ins 500') || lower.includes('500') || lower.includes('baking soda')) {
+        return {
+          name: 'INS 500 (Sodium Carbonates)',
+          code: 'INS 500',
+          category: 'Raising / Leavening Agent',
+          description: 'Mineral baking soda salt used to aerate and rise baked dough.',
+          purpose: 'Creates light texture in biscuits, cakes, and snacks.',
+          profileImpact: 'Contributes small amounts of sodium; safe in normal baked amounts.',
+          isConcern: false
+        };
+      } else if (lower.includes('ins 471') || lower.includes('471') || lower.includes('diglyceride')) {
+        return {
+          name: 'INS 471 (Mono- & Diglycerides)',
+          code: 'INS 471',
+          category: 'Emulsifier',
+          description: 'Fatty acid emulsifier used in baked goods and spreads to maintain softness.',
+          purpose: 'Improves crumb softness and extends shelf life.',
+          profileImpact: 'Processed fat additive; verify vegan suitability if strict plant-based.',
+          isConcern: false
+        };
+      } else if (lower.includes('ins 621') || lower.includes('621') || lower.includes('glutamate') || lower.includes('msg')) {
+        return {
+          name: 'INS 621 (Monosodium Glutamate / MSG)',
+          code: 'INS 621',
+          category: 'Flavor Enhancer',
+          description: 'Sodium salt of glutamic acid that boosts savory umami flavor in snacks and instant noodles.',
+          purpose: 'Intensifies savory taste.',
+          profileImpact: '⚠ Adds extra sodium and ultra-processed flavor enhancement; watch for Low Sodium goals.',
+          isConcern: true
+        };
+      } else if (lower.includes('ins 951') || lower.includes('951') || lower.includes('aspartame')) {
+        return {
+          name: 'INS 951 (Aspartame)',
+          code: 'INS 951',
+          category: 'Artificial Sweetener',
+          description: 'High-intensity low-calorie artificial sweetener (~200x sweeter than sugar).',
+          purpose: 'Sweetens diet drinks and sugar-free products without sugar calories.',
+          profileImpact: '⚠ Artificial sweetener; minimize if preferring clean whole-food ingredients.',
+          isConcern: true
+        };
+      } else if (lower.includes('sugar') || lower.includes('syrup') || lower.includes('dextrose') || lower.includes('maltodextrin')) {
         return {
           name: ing,
           code: 'SWEETENER',
-          category: 'Added Sugar',
+          category: 'Added Sugar / High-GI Carb',
           description: 'Simple carbohydrate that rapidly spikes blood glucose levels.',
-          purpose: 'Provides sweetness and taste enhancement.',
-          profileImpact: '⚠ Important concern for Diabetes-Oriented and Low-Sugar health goals.',
+          purpose: 'Provides sweetness, browning, and taste enhancement.',
+          profileImpact: '⚠ Important concern for Diabetes-Oriented, Weight Management, and Low-Sugar goals.',
           isConcern: true
         };
       } else if (lower.includes('palm') || lower.includes('hydrogenated')) {
         return {
           name: ing,
           code: 'VEG OIL',
-          category: 'Vegetable Fat',
-          description: 'Saturated fat content vegetable oil common in processed snacks.',
-          purpose: 'Adds crispness and extends shelf life.',
-          profileImpact: 'Moderate intake recommended for heart health goals.',
+          category: 'Saturated / Processed Fat',
+          description: 'High-saturated or hydrogenated vegetable fat common in packaged snacks.',
+          purpose: 'Adds crispness and extends shelf stability.',
+          profileImpact: '⚠ Moderation advised for Heart Conscious and Weight Management goals.',
+          isConcern: true
+        };
+      } else if (lower.includes('maida') || lower.includes('refined wheat')) {
+        return {
+          name: ing,
+          code: 'REFINED GRAIN',
+          category: 'Refined Flour (Maida)',
+          description: 'Stripped wheat flour lacking natural bran fiber and micronutrients.',
+          purpose: 'Creates soft or crispy texture in biscuits, breads, and noodles.',
+          profileImpact: '⚠ Low fiber & faster glycemic rise compared to whole wheat or millets.',
+          isConcern: true
+        };
+      } else if (lower.includes('salt') || lower.includes('sodium')) {
+        return {
+          name: ing,
+          code: 'SODIUM',
+          category: 'Salt / Sodium Source',
+          description: 'Primary source of dietary sodium for seasoning and preservation.',
+          purpose: 'Enhances savory flavor and inhibits spoilage.',
+          profileImpact: 'Monitor closely if following Low Sodium or Heart Conscious goals.',
           isConcern: false
         };
       } else {
@@ -125,9 +233,9 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
           name: ing,
           code: `ING-${idx+1}`,
           category: 'Base Ingredient',
-          description: 'Standard dietary staple food component.',
-          purpose: 'Provides bulk structure and base energy value.',
-          profileImpact: 'No major profile restrictions flagged for this base ingredient.',
+          description: 'Standard food component.',
+          purpose: 'Provides base structure, texture, or flavor.',
+          profileImpact: 'No specific additive concern flagged.',
           isConcern: false
         };
       }
@@ -220,25 +328,48 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3 w-full md:w-auto">
-          <button
-            onClick={handleAddToBasket}
-            className={`flex-1 md:flex-none px-6 py-3.5 rounded-[18px] font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer active:scale-95 ${
-              addedToBasket
-                ? 'bg-[#10B981] text-white shadow-[#10B981]/25'
-                : 'bg-[#635BFF] text-white hover:bg-[#4E44E6] shadow-[#635BFF]/25'
-            }`}
-          >
-            <ShoppingBag className="w-4 h-4 text-white" />
-            {addedToBasket ? 'Added to Basket!' : 'Add to Basket'}
-          </button>
+        <div className="flex flex-col items-end gap-2 w-full md:w-auto">
+          <div className="flex flex-wrap gap-3 w-full md:w-auto">
+            <button
+              onClick={handleAddToBasket}
+              className={`flex-1 md:flex-none px-6 py-3.5 rounded-[18px] font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer active:scale-95 ${
+                addedToBasket
+                  ? 'bg-[#10B981] text-white shadow-[#10B981]/25'
+                  : 'bg-[#635BFF] text-white hover:bg-[#4E44E6] shadow-[#635BFF]/25'
+              }`}
+            >
+              <ShoppingBag className="w-4 h-4 text-white" />
+              {addedToBasket ? 'Added to Basket!' : 'Add to Basket'}
+            </button>
 
-          <button
-            onClick={() => onNavigate('compare')}
-            className="flex-1 md:flex-none px-6 py-3.5 rounded-[18px] font-extrabold text-xs bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-95"
-          >
-            <GitCompare className="w-4 h-4 text-slate-600" /> Compare
-          </button>
+            {addedToBasket && (
+              <button
+                onClick={() => onNavigate('basket')}
+                className="px-4 py-3.5 rounded-[18px] font-extrabold text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+              >
+                View Basket
+              </button>
+            )}
+
+            <button
+              onClick={() => onNavigate('compare')}
+              className="flex-1 md:flex-none px-6 py-3.5 rounded-[18px] font-extrabold text-xs bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-95"
+            >
+              <GitCompare className="w-4 h-4 text-slate-600" /> Compare
+            </button>
+          </div>
+          {basketMsg && (
+            <div className="text-[11px] font-bold text-rose-600 flex items-center gap-2">
+              <span>{basketMsg}</span>
+              <button
+                type="button"
+                onClick={() => onNavigate('login')}
+                className="underline font-black cursor-pointer"
+              >
+                Sign In
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

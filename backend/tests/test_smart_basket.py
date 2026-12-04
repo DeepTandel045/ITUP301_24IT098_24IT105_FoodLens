@@ -90,3 +90,58 @@ def test_smart_basket_brand_and_budget_suggestions(db_session):
         assert item["brand"] is not None
         assert item["budget_suggestion"] is not None
         assert "budget" in item["budget_suggestion"].lower()
+
+
+def test_shopping_lists_strictly_isolated_across_users():
+    """Verify User A's saved shopping lists are never returned or accessible to User B."""
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from app.database.connection import Base
+    from app.database.models import User
+    from app.api.smart_basket import create_shopping_list, get_user_shopping_lists, get_shopping_list_by_id
+    from app.schemas.schemas import ShoppingListCreate, ShoppingListItemCreate
+
+    test_engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+    Base.metadata.create_all(bind=test_engine)
+    db = TestingSession()
+    try:
+        user_a = User(name="User A", email="user_a_list@foodlens.com", password_hash="x")
+        user_b = User(name="User B", email="user_b_list@foodlens.com", password_hash="x")
+        db.add_all([user_a, user_b])
+        db.commit()
+        db.refresh(user_a)
+        db.refresh(user_b)
+
+        list_a = create_shopping_list(
+            payload=ShoppingListCreate(
+                title="User A Private List",
+                budget_inr=1000.0,
+                items=[
+                    ShoppingListItemCreate(
+                        name="Rolled Oats",
+                        category="whole_grains",
+                        pack_size="1 kg",
+                        quantity=1,
+                        estimated_price_inr=140.0,
+                        price_provenance="verified_retail_price",
+                    )
+                ],
+            ),
+            current_user=user_a,
+            db=db,
+        )
+
+        # User A sees their list; User B sees empty list
+        assert len(get_user_shopping_lists(current_user=user_a, db=db)) == 1
+        assert get_user_shopping_lists(current_user=user_b, db=db) == []
+
+        # Direct access by ID from User B must raise 403
+        try:
+            get_shopping_list_by_id(list_id=list_a.id, current_user=user_b, db=db)
+            assert False, "Expected HTTPException 403 for cross-user access"
+        except HTTPException as exc:
+            assert exc.status_code == 403
+    finally:
+        db.close()

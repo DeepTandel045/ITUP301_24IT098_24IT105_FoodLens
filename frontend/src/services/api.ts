@@ -55,6 +55,9 @@ export const authService = {
 
   logout() {
     localStorage.removeItem('foodlens_token');
+    localStorage.removeItem('foodlens_saved_lists_cache');
+    localStorage.removeItem('foodlens_active_basket');
+    localStorage.removeItem('foodlens_saved_list_guest');
   }
 };
 
