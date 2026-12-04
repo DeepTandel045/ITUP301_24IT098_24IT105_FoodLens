@@ -93,6 +93,31 @@ class ProductUpdate(BaseModel):
     brand: Optional[str] = None
     category: Optional[str] = None
 
+
+class AlternativeSuggestion(BaseModel):
+    id: int
+    source_type: str = "product"  # "product" or "catalogue"
+    name: str
+    brand: str
+    category: str
+    image_url: Optional[str] = None
+    general_score: float
+    personalized_score: float
+    score_gain: float = 0.0
+    highlights: List[str] = []
+    ai_reason: str
+    estimated_price_inr: Optional[float] = None
+    pack_size: Optional[str] = None
+    nutrition: Optional[NutritionData] = None
+
+
+class ProductAlternativesResponse(BaseModel):
+    product_id: int
+    verdict_status: str  # "poor_match", "moderate_match", "good_match"
+    verdict_headline: str
+    ai_suggestions: List[str] = []
+    alternatives: List[AlternativeSuggestion] = []
+
 # --- Scoring & Analysis Schemas ---
 
 class ScoreFactorBreakdown(BaseModel):

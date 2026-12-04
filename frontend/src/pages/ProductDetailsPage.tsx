@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { ScanResult, Product } from '../types';
+import type { ScanResult, ProductAlternativesResponse, AlternativeSuggestion } from '../types';
 import { CircularScoreRing } from '../components/CircularScoreRing';
 import { IngredientDetailModal } from '../components/IngredientDetailModal';
 import type { IngredientDetail } from '../components/IngredientDetailModal';
@@ -15,7 +15,11 @@ import {
   Package,
   Info,
   Pencil,
-  Check
+  Check,
+  Lightbulb,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
 interface ProductDetailsPageProps {
@@ -32,15 +36,21 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
   const [editBrandVal, setEditBrandVal] = useState(product.brand);
   const [savingName, setSavingName] = useState(false);
 
-  const [alternatives, setAlternatives] = useState<Product[]>([]);
+  const [altData, setAltData] = useState<ProductAlternativesResponse | null>(null);
+  const [altsLoading, setAltsLoading] = useState(true);
+  const [expandedAltKey, setExpandedAltKey] = useState<string | null>(null);
   const [addedToBasket, setAddedToBasket] = useState(false);
   const [selectedIngredient, setSelectedIngredient] = useState<IngredientDetail | null>(null);
 
   useEffect(() => {
     if (product.id) {
+      setAltsLoading(true);
       productService.getAlternatives(product.id)
-        .then(setAlternatives)
-        .catch(console.error);
+        .then(setAltData)
+        .catch(console.error)
+        .finally(() => setAltsLoading(false));
+    } else {
+      setAltsLoading(false);
     }
   }, [product.id]);
 
@@ -412,14 +422,61 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
         </div>
       </div>
 
-      {/* 5. ✦ FOODLENS INSIGHT CARD */}
-      <div className="card-forest p-6 sm:p-8 space-y-3 relative shadow-lg">
-        <div className="flex items-center gap-2 text-[#B9F24A] font-black text-sm uppercase tracking-wider">
-          <Sparkles className="w-5 h-5 text-[#B9F24A]" /> ✦ FoodLens Insight
+      {/* 5. ✦ FOODLENS AI INSIGHT & MORE SUGGESTIONS */}
+      <div className="card-forest p-6 sm:p-8 space-y-5 relative shadow-lg">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#B9F24A] font-black text-sm uppercase tracking-wider">
+            <Sparkles className="w-5 h-5 text-[#B9F24A]" /> ✦ FoodLens AI Insight & Suggestions
+          </div>
+          {altData?.verdict_status && (
+            <span
+              className={`text-[11px] font-black px-3 py-1 rounded-full ${
+                altData.verdict_status === 'poor_match'
+                  ? 'bg-[#FFF1F2] text-[#BE123C]'
+                  : altData.verdict_status === 'moderate_match'
+                  ? 'bg-[#FEF3C7] text-[#92400E]'
+                  : 'bg-[#ECFDF5] text-[#065F46]'
+              }`}
+            >
+              {altData.verdict_headline}
+            </span>
+          )}
         </div>
-        <p className="text-white text-sm leading-relaxed font-medium">
-          {score.ai_explanation || "This product is a decent protein option, but its sugar content lowers its suitability for your selected goal. Consider a similar product with less sugar and more fiber."}
+
+        <p className="text-white text-sm leading-relaxed font-medium whitespace-pre-line">
+          {score.ai_explanation || "This product has been evaluated against your personal health goals and ingredient rules."}
         </p>
+
+        {score.healthy_next_step && (
+          <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-emerald-100 font-semibold leading-relaxed">
+            <span className="font-black text-[#B9F24A] uppercase tracking-wider mr-1.5">Next Step:</span>
+            {score.healthy_next_step}
+          </div>
+        )}
+
+        {/* Actionable AI Suggestions List */}
+        {altsLoading ? (
+          <div className="text-xs text-white/70 font-semibold">Generating personalized AI suggestions & healthier alternatives...</div>
+        ) : altData?.ai_suggestions && altData.ai_suggestions.length > 0 ? (
+          <div className="pt-3 border-t border-white/15 space-y-2.5">
+            <span className="text-[11px] font-black uppercase tracking-wider text-[#B9F24A] flex items-center gap-1.5">
+              <Lightbulb className="w-4 h-4 text-[#B9F24A]" /> More Suggestions Tailored To Your Goals
+            </span>
+            <ul className="space-y-2">
+              {altData.ai_suggestions.map((tip, idx) => (
+                <li
+                  key={idx}
+                  className="p-3 rounded-xl bg-white/10 border border-white/10 text-xs text-white/95 font-medium leading-relaxed flex items-start gap-2.5"
+                >
+                  <span className="w-5 h-5 rounded-full bg-[#B9F24A] text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                    {idx + 1}
+                  </span>
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       {/* 6. INGREDIENT INTELLIGENCE UI (Section 8 spec) */}
@@ -490,48 +547,110 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
         </div>
       </div>
 
-      {/* 7. BETTER MATCHES / ALTERNATIVES UI (Section 10 spec) */}
-      {alternatives.length > 0 && (
+      {/* 7. BETTER MATCHES / AI-RECOMMENDED ALTERNATIVES UI */}
+      {altData && altData.alternatives.length > 0 && (
         <div className="card-fresh p-6 sm:p-8 space-y-6">
-          <div>
-            <h3 className="text-lg font-black text-[#18181B] tracking-tight uppercase">
-              Better Matches For You
-            </h3>
-            <p className="text-xs text-[#64748B] font-semibold">
-              Healthier alternative options matching your profile
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 className="text-lg font-black text-[#18181B] tracking-tight uppercase">
+                {altData.verdict_status === 'poor_match'
+                  ? 'Healthier Swaps Recommended For You'
+                  : 'Better Matches For You'}
+              </h3>
+              <p className="text-xs text-[#64748B] font-semibold">
+                {altData.verdict_status === 'poor_match'
+                  ? 'This item is not ideal for your profile — these alternatives score significantly higher for your goals'
+                  : 'Higher-scoring alternatives filtered by your health goals, diet & allergies'}
+              </p>
+            </div>
+            <span className="text-[11px] font-black px-3 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#10B981]/30 w-fit">
+              {altData.alternatives.length} Verified Swaps
+            </span>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {alternatives.map((alt) => (
-              <div key={alt.id} className="p-5 rounded-2xl bg-[#F0FDF4] border border-[#10B981]/30 space-y-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-extrabold text-[#18181B] text-base">{alt.name}</h4>
-                    <p className="text-xs text-[#64748B] font-medium">{alt.brand}</p>
+            {altData.alternatives.map((alt: AlternativeSuggestion) => {
+              const cardKey = `${alt.source_type}-${alt.id}`;
+              const isExpanded = expandedAltKey === cardKey;
+              return (
+                <div key={cardKey} className="p-5 rounded-2xl bg-[#F0FDF4] border border-[#10B981]/30 space-y-3 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-start gap-3">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                          <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200">
+                            {alt.source_type === 'catalogue' ? 'Healthy Staple' : 'Packaged Option'}
+                          </span>
+                          {alt.estimated_price_inr != null && (
+                            <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">
+                              ₹{alt.estimated_price_inr}{alt.pack_size ? ` / ${alt.pack_size}` : ''}
+                            </span>
+                          )}
+                        </div>
+                        <h4 className="font-extrabold text-[#18181B] text-base leading-snug">{alt.name}</h4>
+                        <p className="text-xs text-[#64748B] font-medium">{alt.brand} · {alt.category}</p>
+                      </div>
+                      <div className="text-right shrink-0 space-y-1">
+                        <span className="block px-3 py-1 rounded-full bg-[#10B981] text-white font-black text-xs shadow-xs">
+                          Score: {alt.personalized_score}
+                        </span>
+                        {alt.score_gain > 0 && (
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-[#065F46]">
+                            <ArrowUpRight className="w-3 h-3" /> +{alt.score_gain} pts
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {alt.highlights && alt.highlights.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 text-[11px] font-extrabold text-[#065F46]">
+                        {alt.highlights.map((hl, i) => (
+                          <span key={i} className="px-2.5 py-1 rounded-full bg-white border border-[#10B981]/30">
+                            {hl}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-xs text-[#065F46] font-semibold leading-relaxed bg-white/70 p-3 rounded-xl border border-[#10B981]/20">
+                      {alt.ai_reason}
+                    </p>
+
+                    {isExpanded && alt.nutrition && (
+                      <div className="p-3 rounded-xl bg-white border border-emerald-200 text-[11px] space-y-1.5">
+                        <span className="font-black uppercase tracking-wider text-slate-500 block text-[10px]">
+                          Per 100g Comparison ({alt.name} vs {currentName})
+                        </span>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-semibold text-slate-700">
+                          <span>Sugar: <strong>{alt.nutrition.sugars_g ?? '--'}g</strong> vs {product.nutrition?.sugars_g ?? '--'}g</span>
+                          <span>Protein: <strong>{alt.nutrition.protein_g ?? '--'}g</strong> vs {product.nutrition?.protein_g ?? '--'}g</span>
+                          <span>Fiber: <strong>{alt.nutrition.fiber_g ?? '--'}g</strong> vs {product.nutrition?.fiber_g ?? '--'}g</span>
+                          <span>Sodium: <strong>{alt.nutrition.sodium_mg ?? '--'}mg</strong> vs {product.nutrition?.sodium_mg ?? '--'}mg</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#10B981] text-white font-black text-xs shadow-xs">
-                    Score: 84
-                  </span>
-                </div>
 
-                <div className="flex flex-wrap gap-2 text-[11px] font-extrabold text-[#065F46]">
-                  <span className="px-2.5 py-1 rounded-full bg-white border border-[#10B981]/30">
-                    -10g sugar
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full bg-white border border-[#10B981]/30">
-                    +3g fiber
-                  </span>
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedAltKey(isExpanded ? null : cardKey)}
+                      className="flex-1 py-2.5 px-3 rounded-[12px] font-extrabold bg-[#10B981] text-white text-xs hover:bg-[#059669] transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-1"
+                    >
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      {isExpanded ? 'Hide Details' : 'Why this is better'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(alt.source_type === 'catalogue' ? 'smart_basket' : 'compare')}
+                      className="py-2.5 px-3.5 rounded-[12px] font-extrabold bg-white text-[#065F46] border border-[#10B981]/40 hover:bg-emerald-100/60 text-xs transition-colors cursor-pointer"
+                    >
+                      {alt.source_type === 'catalogue' ? 'Smart Basket' : 'Compare'}
+                    </button>
+                  </div>
                 </div>
-
-                <button 
-                  onClick={() => onNavigate('scan')}
-                  className="w-full py-2.5 rounded-[12px] font-extrabold bg-[#10B981] text-white text-xs hover:bg-[#059669] transition-colors shadow-xs cursor-pointer active:scale-98"
-                >
-                  Why this is better
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

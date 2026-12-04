@@ -5,6 +5,7 @@ import type {
   BasketAnalysis, 
   DashboardData, 
   Product,
+  ProductAlternativesResponse,
   SmartBasketPlanRequest,
   SmartBasketRecommendationResponse,
   IndianFoodItem,
@@ -104,7 +105,7 @@ export const productService = {
     return res.data;
   },
 
-  async getAlternatives(productId: number): Promise<Product[]> {
+  async getAlternatives(productId: number): Promise<ProductAlternativesResponse> {
     const res = await api.get(`/products/${productId}/alternatives`);
     return res.data;
   },

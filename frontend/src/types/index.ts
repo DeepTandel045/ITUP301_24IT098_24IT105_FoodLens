@@ -56,6 +56,31 @@ export interface ScanResult {
   score: Score;
 }
 
+export interface AlternativeSuggestion {
+  id: number;
+  source_type: 'product' | 'catalogue' | string;
+  name: string;
+  brand: string;
+  category: string;
+  image_url?: string | null;
+  general_score: number;
+  personalized_score: number;
+  score_gain: number;
+  highlights: string[];
+  ai_reason: string;
+  estimated_price_inr?: number | null;
+  pack_size?: string | null;
+  nutrition?: NutritionData | null;
+}
+
+export interface ProductAlternativesResponse {
+  product_id: number;
+  verdict_status: 'poor_match' | 'moderate_match' | 'good_match' | string;
+  verdict_headline: string;
+  ai_suggestions: string[];
+  alternatives: AlternativeSuggestion[];
+}
+
 export interface UserProfile {
   id: number;
   name: string;
