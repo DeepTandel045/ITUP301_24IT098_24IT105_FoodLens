@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../hooks/useTheme';
 import { 
   Scan, 
   LayoutDashboard, 
@@ -9,7 +10,9 @@ import {
   User as UserIcon, 
   LogOut, 
   Sparkles,
-  GitCompare
+  GitCompare,
+  Moon,
+  Sun
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -19,6 +22,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
   const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
 
   const mainNavItems = [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard, authRequired: true },
@@ -110,8 +114,28 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
           </nav>
         </div>
 
-        {/* User Card at Bottom of Sidebar */}
-        {user ? (
+        {/* Theme Toggle + User Card at Bottom of Sidebar */}
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Night Mode'}
+            className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] text-xs font-extrabold border border-[#E2E8F0] bg-slate-50 text-[#18181B] hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#635BFF]" />}
+              {isDark ? 'Day Mode' : 'Night Mode'}
+            </span>
+            <span
+              className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
+                isDark ? 'bg-[#635BFF] justify-end' : 'bg-slate-300 justify-start'
+              }`}
+            >
+              <span className="w-4 h-4 rounded-full shadow-xs" style={{ backgroundColor: '#ffffff' }} />
+            </span>
+          </button>
+
+          {user ? (
           <div className="pt-4 border-t border-[#E2E8F0] space-y-3">
             <div 
               onClick={() => setActiveTab('profile')}
@@ -158,6 +182,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
             </button>
           </div>
         )}
+        </div>
       </aside>
 
       {/* ========================================================================= */}
@@ -174,23 +199,33 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
           <span className="text-xl font-black text-[#18181B] tracking-tight">FOODLENS</span>
         </div>
 
-        {user ? (
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Night Mode'}
+            title={isDark ? 'Switch to Day Mode' : 'Switch to Night Mode'}
+            className="w-9 h-9 rounded-full bg-slate-100 border border-[#E2E8F0] flex items-center justify-center text-[#18181B] active:scale-95 transition-transform cursor-pointer"
+          >
+            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#635BFF]" />}
+          </button>
+
+          {user ? (
             <button 
               onClick={() => setActiveTab('profile')}
               className="w-9 h-9 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-xs shadow-xs active:scale-95 transition-transform"
             >
               {user.name.charAt(0).toUpperCase()}
             </button>
-          </div>
-        ) : (
-          <button
-            onClick={() => setActiveTab('login')}
-            className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-full border border-slate-200 active:scale-95 transition-transform"
-          >
-            Sign In
-          </button>
-        )}
+          ) : (
+            <button
+              onClick={() => setActiveTab('login')}
+              className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-full border border-slate-200 active:scale-95 transition-transform"
+            >
+              Sign In
+            </button>
+          )}
+        </div>
       </header>
 
       {/* ========================================================================= */}

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -201,5 +202,277 @@
 
 .camera-frame-pulse {
   animation: pulse-subtle 2.5s infinite ease-in-out;
+}
+
+/* ========================================================================= */
+/* NIGHT MODE (DARK THEME) — html.dark                                       */
+/* ========================================================================= */
+
+html.dark {
+  --color-secondary: #1E293B;
+  --color-bg-warm: #0B1120;
+  --color-surface: #111827;
+  --color-text-main: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-border-subtle: #1E293B;
+}
+
+html.dark body {
+  background-color: #0B1120;
+  color: #F1F5F9;
+}
+
+/* Cards & Surfaces */
+html.dark .card-fresh {
+  background-color: #111827;
+  border-color: #1F2937;
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .card-fresh:hover {
+  border-color: #334155;
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6);
+}
+
+html.dark .card-mint {
+  background-color: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+html.dark .card-forest {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+html.dark .card-amber {
+  background-color: rgba(245, 158, 11, 0.13);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+html.dark .card-coral {
+  background-color: rgba(239, 68, 68, 0.13);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+html.dark .card-green {
+  background-color: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+html.dark .card-blue {
+  background-color: rgba(99, 91, 255, 0.14);
+  border-color: rgba(99, 91, 255, 0.35);
+}
+
+/* Soft Pop Pill Tags in Dark Mode */
+html.dark .pill-pop-mint {
+  background-color: rgba(16, 185, 129, 0.16);
+  color: #6EE7B7;
+}
+html.dark .pill-pop-lime {
+  background-color: rgba(185, 242, 74, 0.14);
+  color: #D9F99D;
+}
+html.dark .pill-pop-pink {
+  background-color: rgba(255, 107, 138, 0.16);
+  color: #FDA4AF;
+}
+html.dark .pill-pop-purple {
+  background-color: rgba(99, 91, 255, 0.18);
+  color: #A5B4FC;
+}
+html.dark .pill-pop-dark {
+  background-color: #1E293B;
+  color: #F8FAFC;
+  border-color: #334155;
+}
+
+/* Global Light Utility Remapping for Dark Mode */
+html.dark .bg-\[\#FAFAFC\],
+html.dark .bg-\[\#F8F9FD\],
+html.dark .bg-\[\#F8F8F4\] {
+  background-color: #0B1120;
+}
+
+html.dark .bg-white {
+  background-color: #111827;
+}
+html.dark .bg-white\/95 {
+  background-color: rgba(17, 24, 39, 0.94);
+}
+html.dark .bg-white\/90 {
+  background-color: rgba(17, 24, 39, 0.9);
+}
+html.dark .bg-white\/80 {
+  background-color: rgba(17, 24, 39, 0.8);
+}
+html.dark .bg-white\/70 {
+  background-color: rgba(17, 24, 39, 0.72);
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70 {
+  background-color: #162032;
+}
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/70 {
+  background-color: #1E293B;
+}
+html.dark .bg-slate-200 {
+  background-color: #334155;
+}
+html.dark .bg-slate-900 {
+  background-color: #1E293B;
+  border: 1px solid #334155;
+}
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/70:hover,
+html.dark .hover\:bg-slate-200:hover {
+  background-color: #243247;
+}
+html.dark .hover\:bg-white:hover {
+  background-color: #1E293B;
+}
+
+/* Tinted status backgrounds */
+html.dark .bg-\[\#ECFDF5\],
+html.dark .bg-\[\#ECFDF5\]\/60,
+html.dark .bg-\[\#F0FDF4\],
+html.dark .bg-\[\#F0FDF4\]\/50,
+html.dark .bg-\[\#F0FDF4\]\/30,
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/90,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-100\/70,
+html.dark .bg-\[\#DDF3E7\],
+html.dark .bg-\[\#DDF3E7\]\/30,
+html.dark .bg-\[\#DDF3E7\]\/40 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+html.dark .bg-\[\#FFFBEB\],
+html.dark .bg-\[\#FEF3C7\],
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/90,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.15);
+}
+
+html.dark .bg-\[\#FFF1F2\],
+html.dark .bg-\[\#FEF2F2\],
+html.dark .bg-rose-50,
+html.dark .bg-rose-100 {
+  background-color: rgba(239, 68, 68, 0.15);
+}
+
+html.dark .bg-\[\#EEF2FF\],
+html.dark .bg-\[\#EEF2FF\]\/40,
+html.dark .bg-indigo-50 {
+  background-color: rgba(99, 91, 255, 0.16);
+}
+
+/* Text Colors */
+html.dark .text-\[\#18181B\],
+html.dark .text-\[\#17172B\],
+html.dark .text-\[\#17201C\],
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: #F1F5F9;
+}
+
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#5A6561\],
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #94A3B8;
+}
+
+html.dark .text-\[\#065F46\],
+html.dark .text-\[\#164B3A\],
+html.dark .text-emerald-950,
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #6EE7B7;
+}
+
+html.dark .text-\[\#92400E\],
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800 {
+  color: #FCD34D;
+}
+
+html.dark .text-\[\#991B1B\],
+html.dark .text-\[\#BE123C\],
+html.dark .text-rose-800,
+html.dark .text-rose-700 {
+  color: #FDA4AF;
+}
+
+html.dark .text-indigo-700 {
+  color: #A5B4FC;
+}
+
+/* Preserve dark text on bright lime/emerald CTA buttons */
+html.dark .bg-\[\#B9F24A\] .text-slate-950,
+html.dark .bg-\[\#B9F24A\].text-slate-950,
+html.dark .bg-emerald-500.text-slate-950,
+html.dark .bg-emerald-500 .text-slate-950 {
+  color: #020617;
+}
+
+/* Borders */
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#E5E9E6\],
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-100,
+html.dark .border-slate-300 {
+  border-color: #1F2937;
+}
+
+html.dark .divide-\[\#E2E8F0\] > :not(:last-child) {
+  border-color: #1F2937;
+}
+
+/* Form Controls */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #F1F5F9;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748B;
+}
+
+/* Score Ring Tracks & Recharts */
+html.dark .score-ring-track {
+  stroke: #1E293B;
+}
+html.dark .score-ring-inner {
+  stroke: #334155;
+}
+html.dark .recharts-cartesian-grid line {
+  stroke: #1F2937;
+}
+html.dark .recharts-text {
+  fill: #94A3B8;
+}
+
+/* Dark Scrollbar */
+html.dark ::-webkit-scrollbar-track {
+  background: #0B1120;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #635BFF;
 }
 

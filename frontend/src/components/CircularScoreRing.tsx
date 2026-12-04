@@ -67,6 +67,7 @@ export const CircularScoreRing: React.FC<CircularScoreRingProps> = ({
             stroke="#EEF2EF"
             strokeWidth={strokeWidth}
             fill="transparent"
+            className="score-ring-track"
           />
           {/* Inner concentric ring (Soft Pop radar aesthetic) */}
           <circle
@@ -77,6 +78,7 @@ export const CircularScoreRing: React.FC<CircularScoreRingProps> = ({
             strokeWidth={1.5}
             strokeDasharray="4 3"
             fill="transparent"
+            className="score-ring-inner"
           />
           {/* Active score ring */}
           <circle
