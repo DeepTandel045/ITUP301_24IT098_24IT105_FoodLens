@@ -3,6 +3,8 @@ import { dashboardService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import type { DashboardData } from '../types';
 import { CircularScoreRing } from '../components/CircularScoreRing';
+import { TargetFlipCards } from '../components/TargetFlipCards';
+import { buildFlipTargetItems } from '../utils/goalMeta';
 import { 
   Scan, 
   TrendingUp, 
@@ -155,136 +157,84 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* 2. PROFILE NEEDS & GOAL SUMMARY CARD */}
-      {profileNeeds && (
-        <div className="card-fresh p-5 sm:p-6 bg-white border border-[#E2E8F0] shadow-xs space-y-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
-                <Target className="w-5 h-5 text-emerald-400" />
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-                    Active Goal & Target Guideline
-                  </span>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {profileNeeds.primary_metric
-                      .split('•')
-                      .map((m) => m.trim())
-                      .filter(Boolean)
-                      .map((metric) => (
-                        <span
-                          key={metric}
-                          className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                            profileNeeds.goal_key.includes('diabetes')
-                              ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]'
-                              : profileNeeds.goal_key.includes('protein')
-                              ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]'
-                              : profileNeeds.goal_key.includes('sodium')
-                              ? 'bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]'
-                              : 'bg-slate-100 text-slate-700 border border-slate-200'
-                          }`}
-                        >
-                          {metric}
-                        </span>
-                      ))}
-                  </div>
+      {/* 2. PROFILE NEEDS & GOAL FLIP CARDS */}
+      {profileNeeds && (() => {
+        const activeGoalsList =
+          profileNeeds.active_goals && profileNeeds.active_goals.length > 0
+            ? profileNeeds.active_goals
+            : profileNeeds.goal_key.split(',').map(g => g.trim()).filter(Boolean);
+        const activeDietaryList = profileNeeds.dietary_preferences || [];
+        const activeAllergiesList = profileNeeds.allergies || [];
+        const flipItems = buildFlipTargetItems(activeGoalsList, activeDietaryList, activeAllergiesList, true);
+
+        return (
+          <div className="card-fresh p-5 sm:p-6 bg-white border border-[#E2E8F0] shadow-xs space-y-4">
+            {/* Compact Top Row: Title + Quick Metrics + Modify */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-[#E2E8F0]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <Target className="w-5 h-5 text-emerald-400" />
                 </div>
-                <ul className="space-y-1.5 text-xs sm:text-[13px] font-bold text-[#18181B]">
-                  {profileNeeds.target_guideline
-                    .split('•')
-                    .map((g) => g.trim())
-                    .filter(Boolean)
-                    .map((point, idx) => (
-                      <li key={idx} className="flex items-start gap-2 leading-snug">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                </ul>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+                      Active Targets & Guidelines
+                    </span>
+                    {activeAllergiesList.length === 0 ? (
+                      <span className="inline-flex items-center gap-1 text-[#10B981] font-semibold text-[10px] bg-[#ECFDF5] px-2 py-0.5 rounded-full border border-[#10B981]/20">
+                        <ShieldCheck className="w-3 h-3" /> No Allergen Alerts
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[#EF4444] font-semibold text-[10px] bg-[#FFF1F2] px-2 py-0.5 rounded-full border border-[#EF4444]/25">
+                        <ShieldAlert className="w-3 h-3" /> {activeAllergiesList.length} Allergen Alert{activeAllergiesList.length > 1 ? 's' : ''}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-[#64748B] font-semibold mt-0.5">
+                    Click any target card below to flip and view its guideline description
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-[#64748B] shrink-0">
+                <div>
+                  <span className="block text-[10px] uppercase font-black text-[#94A3B8]">Week Scans</span>
+                  <span className="text-sm font-black text-[#18181B]">{profileNeeds.weekly_total_scans} items</span>
+                </div>
+                <div className="w-px h-7 bg-[#E2E8F0]"></div>
+                <div>
+                  <span className="block text-[10px] uppercase font-black text-[#94A3B8]">Avg Fit Score</span>
+                  <span className={`text-sm font-black ${
+                    (profileNeeds.weekly_avg_score || 0) >= 75 
+                      ? 'text-[#10B981]' 
+                      : (profileNeeds.weekly_avg_score || 0) >= 50 
+                      ? 'text-[#F59E0B]' 
+                      : 'text-[#EF4444]'
+                  }`}>
+                    {profileNeeds.weekly_avg_score !== null && profileNeeds.weekly_avg_score !== undefined 
+                      ? `${profileNeeds.weekly_avg_score}/100` 
+                      : '--'}
+                  </span>
+                </div>
+                <div className="w-px h-7 bg-[#E2E8F0]"></div>
+                <div>
+                  <span className="block text-[10px] uppercase font-black text-[#94A3B8]">All-Time</span>
+                  <span className="text-sm font-black text-[#18181B]">{profileNeeds.total_scans_all_time}</span>
+                </div>
+                <button
+                  onClick={openQuickEditModal}
+                  className="ml-auto lg:ml-2 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+                >
+                  Modify Anytime
+                </button>
               </div>
             </div>
 
-            {/* Quick Metrics */}
-            <div className="flex items-center gap-4 text-xs font-bold text-[#64748B] shrink-0 border-t md:border-t-0 md:border-l border-[#E2E8F0] pt-3 md:pt-0 md:pl-5">
-              <div>
-                <span className="block text-[10px] uppercase font-black text-[#94A3B8]">Week Scans</span>
-                <span className="text-sm font-black text-[#18181B]">{profileNeeds.weekly_total_scans} items</span>
-              </div>
-              <div className="w-px h-8 bg-[#E2E8F0]"></div>
-              <div>
-                <span className="block text-[10px] uppercase font-black text-[#94A3B8]">Avg Fit Score</span>
-                <span className={`text-sm font-black ${
-                  (profileNeeds.weekly_avg_score || 0) >= 75 
-                    ? 'text-[#10B981]' 
-                    : (profileNeeds.weekly_avg_score || 0) >= 50 
-                    ? 'text-[#F59E0B]' 
-                    : 'text-[#EF4444]'
-                }`}>
-                  {profileNeeds.weekly_avg_score !== null && profileNeeds.weekly_avg_score !== undefined 
-                    ? `${profileNeeds.weekly_avg_score}/100` 
-                    : '--'}
-                </span>
-              </div>
-              <div className="w-px h-8 bg-[#E2E8F0]"></div>
-              <div>
-                <span className="block text-[10px] uppercase font-black text-[#94A3B8]">All-Time Scans</span>
-                <span className="text-sm font-black text-[#18181B]">{profileNeeds.total_scans_all_time}</span>
-              </div>
-            </div>
+            {/* Interactive Flip Cards Grid */}
+            <TargetFlipCards items={flipItems} />
           </div>
-
-          {/* Active Goals & Dietary Badges */}
-          <div className="flex items-center gap-2 pt-2 border-t border-[#E2E8F0] text-xs flex-wrap">
-            <span className="font-extrabold text-[#64748B]">Active Targets:</span>
-            {(profileNeeds.active_goals && profileNeeds.active_goals.length > 0 
-              ? profileNeeds.active_goals 
-              : profileNeeds.goal_key.split(',').filter(Boolean)
-            ).map(g => (
-              <span key={g} className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 border border-emerald-300 text-emerald-800">
-                🎯 {g.replace(/_/g, ' ')}
-              </span>
-            ))}
-            {profileNeeds.dietary_preferences && profileNeeds.dietary_preferences.length > 0 && (
-              profileNeeds.dietary_preferences.map(d => (
-                <span key={d} className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-50 border border-amber-300 text-amber-800">
-                  🥗 {d.replace(/_/g, ' ')}
-                </span>
-              ))
-            )}
-            <button
-              onClick={openQuickEditModal}
-              className="ml-auto text-[11px] font-extrabold text-emerald-700 hover:text-emerald-900 underline cursor-pointer"
-            >
-              Modify Anytime
-            </button>
-          </div>
-
-          {/* Allergies and Exclusions strip (RED for alert, GREEN for safe) */}
-          <div className="flex items-center gap-2 pt-2 border-t border-[#E2E8F0] text-xs flex-wrap">
-            <span className="font-extrabold text-[#64748B] flex items-center gap-1">
-              {profileNeeds.allergies && profileNeeds.allergies.length > 0 ? (
-                <ShieldAlert className="w-4 h-4 text-[#EF4444]" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-              )}
-              Safety Alerts:
-            </span>
-            {profileNeeds.allergies && profileNeeds.allergies.length > 0 ? (
-              profileNeeds.allergies.map(alg => (
-                <span key={alg} className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF1F2] border border-[#EF4444] text-[#EF4444] uppercase">
-                  Avoids {alg}
-                </span>
-              ))
-            ) : (
-              <span className="text-[#10B981] font-semibold text-[11px] bg-[#ECFDF5] px-2.5 py-0.5 rounded-full border border-[#10B981]/20">
-                ✓ No active allergen warnings configured
-              </span>
-            )}
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 3. HERO SCORE & SCAN CTA CARDS GRID */}
       <div className="grid md:grid-cols-2 gap-6">
