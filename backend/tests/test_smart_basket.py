@@ -62,3 +62,31 @@ def test_smart_basket_rationales_provided(db_session):
     for item in result["proposed_items"]:
         assert item["rationale"] is not None
         assert len(item["rationale"]) > 5
+
+
+def test_genz_and_global_packaged_items_seeded(db_session):
+    """Verify that global / Gen-Z packaged items available in India are seeded in catalogue."""
+    from app.database.models import IndianFoodItem
+    all_items = db_session.query(IndianFoodItem).all()
+    names = {item.name for item in all_items}
+    assert "Plain Greek Yogurt (Unsweetened High-Protein)" in names
+    assert "Unsweetened Oat Milk (Barista / Plant Milk)" in names
+    assert "White Quinoa (Whole Grain Superfood)" in names
+    assert "Raw Chia Seeds (Omega-3 Superfood)" in names
+    assert "Kombucha Probiotic Sparkling Drink (Low Sugar)" in names
+    assert "Clean Protein Bar (No Added Sugar, Choco Almond)" in names
+
+
+def test_smart_basket_brand_and_budget_suggestions(db_session):
+    """Verify proposed items carry brand options and budget_suggestions are generated."""
+    result = rank_and_recommend_smart_basket(
+        db=db_session,
+        budget_inr=1200.0,
+        primary_goal="high_protein",
+        dietary_preference="vegetarian"
+    )
+    assert len(result["budget_suggestions"]) > 0
+    for item in result["proposed_items"]:
+        assert item["brand"] is not None
+        assert item["budget_suggestion"] is not None
+        assert "budget" in item["budget_suggestion"].lower()

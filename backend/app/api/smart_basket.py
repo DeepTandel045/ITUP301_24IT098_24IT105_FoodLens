@@ -18,7 +18,8 @@ from app.schemas.schemas import (
 )
 from app.services.smart_basket_service import (
     rank_and_recommend_smart_basket,
-    seed_indian_food_catalogue
+    seed_indian_food_catalogue,
+    INITIAL_INDIAN_FOOD_CATALOGUE,
 )
 from app.core.security import decode_token
 
@@ -72,20 +73,21 @@ def get_indian_food_catalogue(
     search: Optional[str] = Query(None, description="Search by name or Hindi name"),
     db: Session = Depends(get_db)
 ):
-    """Retrieve items from the verified Indian Food Catalogue."""
+    """Retrieve items from the verified Indian & Global Packaged Food Catalogue."""
+    if db.query(IndianFoodItem).count() < len(INITIAL_INDIAN_FOOD_CATALOGUE):
+        seed_indian_food_catalogue(db)
+
     query = db.query(IndianFoodItem)
     if category:
         query = query.filter(IndianFoodItem.category == category)
     if search:
         s = f"%{search.strip().lower()}%"
         query = query.filter(
-            (IndianFoodItem.name.ilike(s)) | (IndianFoodItem.hindi_name.ilike(s))
+            (IndianFoodItem.name.ilike(s))
+            | (IndianFoodItem.hindi_name.ilike(s))
+            | (IndianFoodItem.brand.ilike(s))
         )
-    items = query.all()
-    if not items:
-        seed_indian_food_catalogue(db)
-        items = query.all()
-    return items
+    return query.all()
 
 
 @router.post("/lists", response_model=ShoppingListResponse)

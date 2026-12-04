@@ -236,7 +236,7 @@ INITIAL_INDIAN_FOOD_CATALOGUE = [
         "hindi_name": "ओट्स",
         "category": "whole_grains",
         "is_staple": False,
-        "brand": "Quaker / Disano",
+        "brand": "Quaker / Saffola / Bagrry's / Disano",
         "pack_size": "1 kg",
         "serving_size": "40g",
         "estimated_price_inr": 140.0,
@@ -570,7 +570,7 @@ INITIAL_INDIAN_FOOD_CATALOGUE = [
         "hindi_name": "मूंगफली का मक्खन (बिना चीनी)",
         "category": "healthy_snacks",
         "is_staple": False,
-        "brand": "Pintola / Disano",
+        "brand": "Pintola / Alpino / MyFitness / Disano",
         "pack_size": "350 g",
         "serving_size": "30g",
         "estimated_price_inr": 150.0,
@@ -586,12 +586,480 @@ INITIAL_INDIAN_FOOD_CATALOGUE = [
         "description": "100% roasted peanuts spread with no added sugar, hydrogenated palm oil, or preservatives.",
         "key_benefit": "Clean 30g protein spread without hidden confectionery sugars or palm oil.",
         "data_source": "Open_Food_Facts_India"
+    },
+
+    # --- 5. Gen-Z, Global & Packaged Healthy Items Available in India ---
+    {
+        "name": "Plain Greek Yogurt (Unsweetened High-Protein)",
+        "hindi_name": None,
+        "category": "dairy_alternatives",
+        "is_staple": False,
+        "brand": "Epigamia / Milky Mist",
+        "pack_size": "400 g",
+        "serving_size": "100g",
+        "estimated_price_inr": 140.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 92.0,
+        "protein_g": 8.5,
+        "fiber_g": 0.0,
+        "sugars_g": 3.8,
+        "saturated_fat_g": 2.4,
+        "sodium_mg": 45.0,
+        "allergens": ["milk"],
+        "dietary_tags": ["vegetarian", "high_protein", "low_sugar", "probiotic", "genz", "global_packaged"],
+        "description": "Strained thick Greek-style yogurt with double the protein of regular curd and live probiotics.",
+        "key_benefit": "8.5g protein per 100g with thick creamy texture and gut-friendly probiotics.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Unsweetened Oat Milk (Barista / Plant Milk)",
+        "hindi_name": None,
+        "category": "dairy_alternatives",
+        "is_staple": False,
+        "brand": "Alt Co. / So Good / Oatly",
+        "pack_size": "1 Litre",
+        "serving_size": "200ml",
+        "estimated_price_inr": 220.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 44.0,
+        "protein_g": 1.2,
+        "fiber_g": 0.8,
+        "sugars_g": 2.5,
+        "saturated_fat_g": 0.3,
+        "sodium_mg": 42.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "dairy_free", "low_fat", "genz", "global_packaged"],
+        "description": "Plant-based oat beverage ideal for iced coffees, matcha lattes, and overnight oats without lactose.",
+        "key_benefit": "100% dairy-free plant milk for coffee, smoothies, and vegan breakfasts.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Unsweetened Almond Milk",
+        "hindi_name": None,
+        "category": "dairy_alternatives",
+        "is_staple": False,
+        "brand": "So Good / Raw Pressery / Urban Platter",
+        "pack_size": "1 Litre",
+        "serving_size": "200ml",
+        "estimated_price_inr": 235.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 22.0,
+        "protein_g": 0.8,
+        "fiber_g": 0.5,
+        "sugars_g": 0.2,
+        "saturated_fat_g": 0.1,
+        "sodium_mg": 55.0,
+        "allergens": ["tree_nuts"],
+        "dietary_tags": ["vegetarian", "vegan", "dairy_free", "low_sugar", "keto", "genz", "global_packaged"],
+        "description": "Ultra-low-calorie, zero-added-sugar plant milk fortified with Vitamin E and Calcium.",
+        "key_benefit": "Only 22 kcal and 0.2g sugar per 100ml; great for weight management and keto.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "High-Protein Ready-to-Drink Shake / Lassi",
+        "hindi_name": None,
+        "category": "dairy_alternatives",
+        "is_staple": False,
+        "brand": "Amul Protein / MuscleBlaze",
+        "pack_size": "250 ml",
+        "serving_size": "250ml",
+        "estimated_price_inr": 60.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 62.0,
+        "protein_g": 6.0,
+        "fiber_g": 0.0,
+        "sugars_g": 3.5,
+        "saturated_fat_g": 0.6,
+        "sodium_mg": 65.0,
+        "allergens": ["milk"],
+        "dietary_tags": ["vegetarian", "high_protein", "low_sugar", "genz", "global_packaged"],
+        "description": "Ready-to-drink fortified dairy protein beverage delivering 15g+ protein per pack without heavy sugar.",
+        "key_benefit": "Convenient post-workout or on-the-go protein boost available across India.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Clean Protein Bar (No Added Sugar, Choco Almond)",
+        "hindi_name": None,
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "The Whole Truth / Yoga Bar / RiteBite Max",
+        "pack_size": "52 g",
+        "serving_size": "52g",
+        "estimated_price_inr": 110.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 385.0,
+        "protein_g": 28.0,
+        "fiber_g": 9.5,
+        "sugars_g": 8.0,
+        "saturated_fat_g": 4.2,
+        "sodium_mg": 140.0,
+        "allergens": ["milk", "tree_nuts"],
+        "dietary_tags": ["vegetarian", "high_protein", "gluten_free", "genz", "global_packaged"],
+        "description": "Date-sweetened whey and nut protein bar free from artificial sweeteners and hidden sugar syrups.",
+        "key_benefit": "28g protein per 100g (~15g per bar) with clean label dates & almonds.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Unsweetened Protein Muesli & Crunchy Granola",
+        "hindi_name": None,
+        "category": "whole_grains",
+        "is_staple": False,
+        "brand": "Yoga Bar / Bagrry's / True Elements",
+        "pack_size": "400 g",
+        "serving_size": "40g",
+        "estimated_price_inr": 260.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 395.0,
+        "protein_g": 16.5,
+        "fiber_g": 10.2,
+        "sugars_g": 4.5,
+        "saturated_fat_g": 1.8,
+        "sodium_mg": 85.0,
+        "allergens": ["tree_nuts"],
+        "dietary_tags": ["vegetarian", "vegan", "whole_grain", "high_protein", "high_fiber", "genz", "global_packaged"],
+        "description": "Whole rolled oats, quinoa puffs, seeds, and almonds roasted without refined white sugar.",
+        "key_benefit": "Ready-in-2-minutes breakfast bowl with 16.5g protein and 10.2g fiber.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "White Quinoa (Whole Grain Superfood)",
+        "hindi_name": None,
+        "category": "whole_grains",
+        "is_staple": False,
+        "brand": "True Elements / India Gate",
+        "pack_size": "500 g",
+        "serving_size": "50g",
+        "estimated_price_inr": 195.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 368.0,
+        "protein_g": 14.1,
+        "fiber_g": 7.0,
+        "sugars_g": 1.8,
+        "saturated_fat_g": 0.7,
+        "sodium_mg": 5.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "whole_grain", "high_protein", "gluten_free", "low_sodium", "genz", "global_packaged"],
+        "description": "Andean complete-protein pseudo-cereal containing all nine essential amino acids; cooks like rice or pulao.",
+        "key_benefit": "Complete plant protein (14.1g) and gluten-free replacement for white rice.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Whole Wheat Durum Penne Pasta",
+        "hindi_name": None,
+        "category": "whole_grains",
+        "is_staple": False,
+        "brand": "Borges / Disano",
+        "pack_size": "500 g",
+        "serving_size": "75g",
+        "estimated_price_inr": 165.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 348.0,
+        "protein_g": 13.0,
+        "fiber_g": 8.2,
+        "sugars_g": 2.4,
+        "saturated_fat_g": 0.4,
+        "sodium_mg": 10.0,
+        "allergens": ["gluten", "wheat"],
+        "dietary_tags": ["vegetarian", "vegan", "whole_grain", "high_fiber", "low_sodium", "genz", "global_packaged"],
+        "description": "100% whole durum wheat semolina pasta retaining bran fiber for lower glycemic response than maida pasta.",
+        "key_benefit": "8.2g fiber and 13g protein without refined maida.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Raw Chia Seeds (Omega-3 Superfood)",
+        "hindi_name": "चिया बीज",
+        "category": "nuts_seeds",
+        "is_staple": False,
+        "brand": "True Elements / Jiwa",
+        "pack_size": "250 g",
+        "serving_size": "15g",
+        "estimated_price_inr": 160.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 486.0,
+        "protein_g": 16.5,
+        "fiber_g": 34.4,
+        "sugars_g": 0.0,
+        "saturated_fat_g": 3.3,
+        "sodium_mg": 16.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "high_fiber", "high_protein", "low_sugar", "gluten_free", "genz", "global_packaged"],
+        "description": "Global superfood seeds packed with soluble fiber, plant Omega-3, and calcium for puddings and smoothies.",
+        "key_benefit": "Massive 34.4g fiber and 0g sugar per 100g; great for satiety and gut health.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Roasted Pumpkin Seeds (Pepitas)",
+        "hindi_name": "कद्दू के बीज",
+        "category": "nuts_seeds",
+        "is_staple": False,
+        "brand": "Happilo / True Elements",
+        "pack_size": "200 g",
+        "serving_size": "25g",
+        "estimated_price_inr": 175.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 559.0,
+        "protein_g": 30.2,
+        "fiber_g": 6.0,
+        "sugars_g": 1.4,
+        "saturated_fat_g": 8.6,
+        "sodium_mg": 18.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "high_protein", "gluten_free", "keto", "genz", "global_packaged"],
+        "description": "Crunchy unsalted pepitas rich in magnesium, zinc, and concentrated plant protein.",
+        "key_benefit": "30.2g protein per 100g plus sleep-supporting magnesium and zinc.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "70% Dark Chocolate Bar (Low Sugar)",
+        "hindi_name": None,
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "Amul Dark / Lindt / The Whole Truth",
+        "pack_size": "100 g",
+        "serving_size": "20g",
+        "estimated_price_inr": 150.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 545.0,
+        "protein_g": 8.2,
+        "fiber_g": 11.0,
+        "sugars_g": 24.0,
+        "saturated_fat_g": 21.0,
+        "sodium_mg": 15.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "high_fiber", "genz", "global_packaged"],
+        "description": "High-cacao dark chocolate rich in cocoa flavanols and polyphenols compared to milk chocolate.",
+        "key_benefit": "Antioxidant-rich cacao treat with 11g fiber and far less sugar than milk chocolate.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Kombucha Probiotic Sparkling Drink (Low Sugar)",
+        "hindi_name": None,
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "Borecha / Atmosphere / Toya",
+        "pack_size": "250 ml",
+        "serving_size": "250ml",
+        "estimated_price_inr": 95.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 18.0,
+        "protein_g": 0.0,
+        "fiber_g": 0.0,
+        "sugars_g": 3.2,
+        "saturated_fat_g": 0.0,
+        "sodium_mg": 12.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "low_sugar", "low_sodium", "gluten_free", "genz", "global_packaged"],
+        "description": "Fermented sparkling green/black tea beverage with live cultures as a soda alternative.",
+        "key_benefit": "Low-calorie probiotic fizz (~45 kcal/can) replacing sugary colas.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Zero-Sugar Electrolyte Hydration Drink",
+        "hindi_name": None,
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "Fast&Up / Gatorade Zero",
+        "pack_size": "500 ml",
+        "serving_size": "500ml",
+        "estimated_price_inr": 60.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 4.0,
+        "protein_g": 0.0,
+        "fiber_g": 0.0,
+        "sugars_g": 0.0,
+        "saturated_fat_g": 0.0,
+        "sodium_mg": 45.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "low_sugar", "gluten_free", "genz", "global_packaged"],
+        "description": "Zero-sugar sports hydration drink fortified with sodium, potassium, and B-vitamins.",
+        "key_benefit": "0g sugar post-gym or summer hydration without empty liquid calories.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Classic Chickpea Hummus Tub",
+        "hindi_name": None,
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "Wingreens / Epigamia",
+        "pack_size": "150 g",
+        "serving_size": "30g",
+        "estimated_price_inr": 130.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 215.0,
+        "protein_g": 7.8,
+        "fiber_g": 5.5,
+        "sugars_g": 1.2,
+        "saturated_fat_g": 2.1,
+        "sodium_mg": 310.0,
+        "allergens": ["sesame"],
+        "dietary_tags": ["vegetarian", "vegan", "high_fiber", "low_sugar", "gluten_free", "genz", "global_packaged"],
+        "description": "Mediterranean-style blended chickpeas, tahini (sesame), and olive oil dip for wraps or veggie sticks.",
+        "key_benefit": "Clean plant-based dip replacing sugary ketchup or heavy mayonnaise.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Baked Multigrain Chips / Quinoa Puffs",
+        "hindi_name": None,
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "Too Yumm / Slurrp Farm",
+        "pack_size": "70 g",
+        "serving_size": "30g",
+        "estimated_price_inr": 40.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 410.0,
+        "protein_g": 8.5,
+        "fiber_g": 5.2,
+        "sugars_g": 2.5,
+        "saturated_fat_g": 2.0,
+        "sodium_mg": 390.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "low_sugar", "genz", "global_packaged"],
+        "description": "Oven-baked multigrain & millet puffs with ~40% less fat than deep-fried potato chips.",
+        "key_benefit": "Budget ₹40 baked crunch swap for fried packaged chips.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Unsalted Brown Rice Cakes",
+        "hindi_name": None,
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "Pintola / Makino / MyFitness",
+        "pack_size": "120 g",
+        "serving_size": "20g",
+        "estimated_price_inr": 115.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 382.0,
+        "protein_g": 8.0,
+        "fiber_g": 4.2,
+        "sugars_g": 0.5,
+        "saturated_fat_g": 0.6,
+        "sodium_mg": 25.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "low_sugar", "low_sodium", "gluten_free", "whole_grain", "genz", "global_packaged"],
+        "description": "Puffed whole-grain brown rice crisps ideal as a light base for peanut butter or avocado.",
+        "key_benefit": "Low-sodium, gluten-free crispy base (~35 kcal per cake) with 0.5g sugar.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Mixed Berries, Nuts & Seeds Trail Mix (Unsweetened)",
+        "hindi_name": None,
+        "category": "nuts_seeds",
+        "is_staple": False,
+        "brand": "Happilo / Farmley",
+        "pack_size": "200 g",
+        "serving_size": "30g",
+        "estimated_price_inr": 210.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 495.0,
+        "protein_g": 15.0,
+        "fiber_g": 8.5,
+        "sugars_g": 14.0,
+        "saturated_fat_g": 3.5,
+        "sodium_mg": 15.0,
+        "allergens": ["tree_nuts"],
+        "dietary_tags": ["vegetarian", "vegan", "high_protein", "high_fiber", "gluten_free", "genz", "global_packaged"],
+        "description": "Global snack blend of roasted almonds, cashews, pumpkin seeds, cranberries, and blueberries.",
+        "key_benefit": "15g protein + antioxidants for study/work desk snacking.",
+        "data_source": "Open_Food_Facts_India"
+    },
+    {
+        "name": "Matcha / Pure Green Tea Bags",
+        "hindi_name": "ग्रीन टी",
+        "category": "healthy_snacks",
+        "is_staple": False,
+        "brand": "Vahdam / Twinings / Tetley",
+        "pack_size": "25 Tea Bags",
+        "serving_size": "200ml brewed",
+        "estimated_price_inr": 160.0,
+        "price_provenance": "verified_retail_price",
+        "energy_kcal": 2.0,
+        "protein_g": 0.2,
+        "fiber_g": 0.0,
+        "sugars_g": 0.0,
+        "saturated_fat_g": 0.0,
+        "sodium_mg": 2.0,
+        "allergens": [],
+        "dietary_tags": ["vegetarian", "vegan", "low_sugar", "low_sodium", "gluten_free", "genz", "global_packaged"],
+        "description": "Zero-calorie catechin-rich green tea / matcha bags for clean energy without sugary coffee mixes.",
+        "key_benefit": "Zero sugar, zero calories, rich in natural L-theanine and EGCG antioxidants.",
+        "data_source": "Open_Food_Facts_India"
     }
 ]
 
 
+def _build_item_budget_suggestion(candidate: IndianFoodItem, item_price: float, budget_inr: float) -> str:
+    """Create a clear brand preference & budget fit tip for a basket item."""
+    brand = (candidate.brand or "").strip()
+    is_generic = brand.lower() in ("kirana loose staple", "kirana staple", "")
+    pct = round((item_price / max(budget_inr, 1.0)) * 100)
+    if not is_generic:
+        brands_formatted = brand.replace(" / ", ", ")
+        return f"Prefer {brands_formatted} ({candidate.pack_size} ~₹{int(item_price)}) — uses {pct}% of your ₹{int(budget_inr)} budget."
+    return f"Economical staple (~₹{int(item_price)} for {candidate.pack_size}) — only {pct}% of your ₹{int(budget_inr)} budget."
+
+
+def _build_basket_budget_suggestions(
+    ranked_items: List[Dict[str, Any]],
+    proposed_names: set,
+    budget_inr: float,
+    remaining_budget: float,
+) -> List[str]:
+    """Generate overall budget-aware brand and add-on suggestions for the user's basket."""
+    suggestions: List[str] = []
+
+    # Highlight multi-brand packaged picks (e.g., Oats, Peanut Butter, Protein Bar, Greek Yogurt)
+    spotlight_keywords = ["oats", "peanut butter", "protein bar", "greek yogurt", "oat milk", "quinoa"]
+    for kw in spotlight_keywords:
+        match = next(
+            (
+                r["item"]
+                for r in ranked_items
+                if kw in r["item"].name.lower() and r["item"].estimated_price_inr <= budget_inr
+            ),
+            None,
+        )
+        if match:
+            brands_txt = (match.brand or "").replace(" / ", ", ")
+            status_note = (
+                "included in your basket"
+                if match.name in proposed_names
+                else (
+                    f"can be added with your remaining ₹{int(remaining_budget)}"
+                    if match.estimated_price_inr <= remaining_budget
+                    else f"available as a swap within your ₹{int(budget_inr)} budget"
+                )
+            )
+            suggestions.append(
+                f"{match.name.split('(')[0].strip()}: Prefer {brands_txt} ({match.pack_size} ~₹{int(match.estimated_price_inr)}) — {status_note}."
+            )
+        if len(suggestions) >= 3:
+            break
+
+    # Extra add-on items that fit inside the remaining budget
+    affordable_extras = [
+        r["item"]
+        for r in ranked_items
+        if r["item"].name not in proposed_names and r["item"].estimated_price_inr <= remaining_budget
+    ]
+    if affordable_extras and remaining_budget >= 30.0:
+        picks = ", ".join(
+            f"{it.name.split('(')[0].strip()} ({it.brand.split('/')[0].strip()}, ₹{int(it.estimated_price_inr)})"
+            for it in affordable_extras[:2]
+        )
+        suggestions.append(
+            f"Within Remaining ₹{int(remaining_budget)} Budget: You can still add {picks} without crossing your ₹{int(budget_inr)} limit."
+        )
+    elif not suggestions:
+        suggestions.append(
+            f"Your basket uses ₹{int(budget_inr - remaining_budget)} of your ₹{int(budget_inr)} budget with ₹{int(remaining_budget)} spare."
+        )
+
+    return suggestions[:4]
+
+
 def seed_indian_food_catalogue(db: Session) -> int:
-    """Idempotently seed or update verified Indian food items in the database."""
+    """Idempotently seed or update verified Indian & global packaged food items in the database."""
     count = 0
     for item in INITIAL_INDIAN_FOOD_CATALOGUE:
         existing = db.query(IndianFoodItem).filter(IndianFoodItem.name == item["name"]).first()
@@ -600,9 +1068,14 @@ def seed_indian_food_catalogue(db: Session) -> int:
             db.add(new_item)
             count += 1
         else:
-            # Refresh price or provenance if updated
+            existing.category = item["category"]
+            existing.is_staple = item["is_staple"]
+            existing.brand = item["brand"]
+            existing.pack_size = item["pack_size"]
             existing.estimated_price_inr = item["estimated_price_inr"]
             existing.price_provenance = item["price_provenance"]
+            existing.dietary_tags = item["dietary_tags"]
+            existing.description = item["description"]
             existing.key_benefit = item["key_benefit"]
     db.commit()
     return count
@@ -764,6 +1237,7 @@ def rank_and_recommend_smart_basket(
                 "food_item_id": candidate.id,
                 "name": candidate.name,
                 "hindi_name": candidate.hindi_name,
+                "brand": candidate.brand,
                 "category": candidate.category,
                 "pack_size": candidate.pack_size,
                 "quantity": 1,
@@ -771,6 +1245,7 @@ def rank_and_recommend_smart_basket(
                 "price_provenance": candidate.price_provenance,
                 "is_purchased": False,
                 "rationale": ranked["primary_rationale"],
+                "budget_suggestion": _build_item_budget_suggestion(candidate, item_price, budget_inr),
                 "nutrition_snapshot": {
                     "energy_kcal": candidate.energy_kcal,
                     "protein_g": candidate.protein_g,
@@ -783,6 +1258,13 @@ def rank_and_recommend_smart_basket(
             category_counts[cat] = curr_cat_count + 1
 
     remaining_budget = max(0.0, round(budget_inr - accumulated_cost, 2))
+    proposed_names = {p["name"] for p in proposed_basket}
+    budget_suggestions = _build_basket_budget_suggestions(
+        ranked_items=ranked_items,
+        proposed_names=proposed_names,
+        budget_inr=budget_inr,
+        remaining_budget=remaining_budget,
+    )
 
     return {
         "budget_inr": budget_inr,
@@ -794,5 +1276,6 @@ def rank_and_recommend_smart_basket(
         "excluded_candidates_count": excluded_count,
         "primary_goal": primary_goal,
         "dietary_preference": dietary_preference,
+        "budget_suggestions": budget_suggestions,
         "disclaimer": "All prices are estimated Kirana/retail benchmark prices in INR. Actual shop prices may vary slightly."
     }

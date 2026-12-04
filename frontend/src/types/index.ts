@@ -194,6 +194,7 @@ export interface ProposedBasketItem {
   food_item_id?: number | null;
   name: string;
   hindi_name?: string | null;
+  brand?: string | null;
   category: string;
   pack_size: string;
   quantity: number;
@@ -202,6 +203,7 @@ export interface ProposedBasketItem {
   is_purchased: boolean;
   notes?: string;
   rationale: string;
+  budget_suggestion?: string | null;
   nutrition_snapshot: {
     energy_kcal?: number;
     protein_g?: number;
@@ -221,6 +223,7 @@ export interface SmartBasketRecommendationResponse {
   excluded_candidates_count: number;
   primary_goal: string;
   dietary_preference: string;
+  budget_suggestions?: string[];
   disclaimer: string;
 }
 

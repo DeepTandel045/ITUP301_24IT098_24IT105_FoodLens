@@ -246,6 +246,7 @@ class ProposedBasketItem(BaseModel):
     food_item_id: Optional[int] = None
     name: str
     hindi_name: Optional[str] = None
+    brand: Optional[str] = None
     category: str
     pack_size: str
     quantity: int = 1
@@ -253,6 +254,7 @@ class ProposedBasketItem(BaseModel):
     price_provenance: str
     is_purchased: bool = False
     rationale: str
+    budget_suggestion: Optional[str] = None
     nutrition_snapshot: Dict[str, Any]
 
 
@@ -266,6 +268,7 @@ class SmartBasketRecommendationResponse(BaseModel):
     excluded_candidates_count: int
     primary_goal: str
     dietary_preference: str
+    budget_suggestions: List[str] = []
     disclaimer: str
 
 

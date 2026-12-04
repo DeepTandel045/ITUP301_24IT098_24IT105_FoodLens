@@ -1,4 +1,6 @@
-from app.database.connection import SessionLocal, Base, engine
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from app.database.connection import Base
 from app.database.models import Product, ProductNutrition, User, UserProfile, UserPreference, Allergy
 from app.services.smart_basket_service import seed_indian_food_catalogue
 from app.services.ai_service import generate_product_suggestions_and_swaps
@@ -73,9 +75,10 @@ def test_ai_suggestions_for_poor_product():
 
 
 def test_alternatives_endpoint_logic_respects_allergies_and_vegan():
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    prod = None
+    test_engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
+    Base.metadata.create_all(bind=test_engine)
+    db = TestingSessionLocal()
     try:
         seed_indian_food_catalogue(db)
 
@@ -102,20 +105,17 @@ def test_alternatives_endpoint_logic_respects_allergies_and_vegan():
             sodium_mg=600.0,
         )
         db.add(nutr)
+        db.commit()
 
-        existing = db.query(User).filter(User.email == "alttester_unique@foodlens.com").first()
-        if existing:
-            test_user = existing
-        else:
-            test_user = User(name="AltTester", email="alttester_unique@foodlens.com", password_hash="x")
-            db.add(test_user)
-            db.commit()
-            db.refresh(test_user)
-            db.add(UserProfile(user_id=test_user.id, dietary_goal="diabetes_oriented,high_protein"))
-            db.add(UserPreference(user_id=test_user.id, preference_type="vegan", preference_value="true"))
-            db.add(Allergy(user_id=test_user.id, allergen="peanuts"))
-            db.commit()
-            db.refresh(test_user)
+        test_user = User(name="AltTester", email="alttester_unique@foodlens.com", password_hash="x")
+        db.add(test_user)
+        db.commit()
+        db.refresh(test_user)
+        db.add(UserProfile(user_id=test_user.id, dietary_goal="diabetes_oriented,high_protein"))
+        db.add(UserPreference(user_id=test_user.id, preference_type="vegan", preference_value="true"))
+        db.add(Allergy(user_id=test_user.id, allergen="peanuts"))
+        db.commit()
+        db.refresh(test_user)
 
         resp = _drive_no_io_coro(get_product_alternatives(product_id=prod.id, current_user=test_user, db=db))
         assert resp.verdict_status == "poor_match"
@@ -130,7 +130,4 @@ def test_alternatives_endpoint_logic_respects_allergies_and_vegan():
             assert "egg" not in name_l
             assert alt.personalized_score > 40.0
     finally:
-        if prod and prod.id:
-            db.delete(prod)
-            db.commit()
         db.close()
