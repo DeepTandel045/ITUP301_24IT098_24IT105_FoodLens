@@ -163,26 +163,46 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
                 <Target className="w-5 h-5 text-emerald-400" />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-black uppercase tracking-wider text-slate-500">
                     Active Goal & Target Guideline
                   </span>
-                  <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                    profileNeeds.goal_key.includes('diabetes')
-                      ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]'
-                      : profileNeeds.goal_key.includes('protein')
-                      ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]'
-                      : profileNeeds.goal_key.includes('sodium')
-                      ? 'bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]'
-                      : 'bg-slate-100 text-slate-700 border border-slate-200'
-                  }`}>
-                    {profileNeeds.primary_metric} Monitored
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {profileNeeds.primary_metric
+                      .split('•')
+                      .map((m) => m.trim())
+                      .filter(Boolean)
+                      .map((metric) => (
+                        <span
+                          key={metric}
+                          className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                            profileNeeds.goal_key.includes('diabetes')
+                              ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]'
+                              : profileNeeds.goal_key.includes('protein')
+                              ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]'
+                              : profileNeeds.goal_key.includes('sodium')
+                              ? 'bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]'
+                              : 'bg-slate-100 text-slate-700 border border-slate-200'
+                          }`}
+                        >
+                          {metric}
+                        </span>
+                      ))}
+                  </div>
                 </div>
-                <p className="text-sm font-extrabold text-[#18181B]">
-                  {profileNeeds.target_guideline}
-                </p>
+                <ul className="space-y-1.5 text-xs sm:text-[13px] font-bold text-[#18181B]">
+                  {profileNeeds.target_guideline
+                    .split('•')
+                    .map((g) => g.trim())
+                    .filter(Boolean)
+                    .map((point, idx) => (
+                      <li key={idx} className="flex items-start gap-2 leading-snug">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                </ul>
               </div>
             </div>
 

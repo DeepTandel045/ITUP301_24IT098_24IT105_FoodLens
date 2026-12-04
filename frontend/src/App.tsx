@@ -69,7 +69,7 @@ const MainApp: React.FC = () => {
         {activeTab === 'compare' && <ComparePage onNavigate={handleNavigate} />}
         {activeTab === 'basket' && <BasketPage onNavigate={handleNavigate} />}
         {activeTab === 'history' && <HistoryPage onNavigate={handleNavigate} />}
-        {activeTab === 'profile' && <ProfilePage />}
+        {activeTab === 'profile' && <ProfilePage onNavigate={handleNavigate} />}
       </main>
 
       <footer className="md:pl-64 border-t border-[#E2E8F0] py-6 text-center text-xs text-[#64748B] bg-white">
