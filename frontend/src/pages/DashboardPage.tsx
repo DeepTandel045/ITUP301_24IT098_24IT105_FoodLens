@@ -24,7 +24,8 @@ import {
   Check,
   HeartPulse,
   Utensils,
-  Save
+  Save,
+  Pencil
 } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, BarChart, Bar, CartesianGrid, Legend } from 'recharts';
 
@@ -138,23 +139,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </span>
           </p>
         </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-          <button
-            onClick={openQuickEditModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 shadow-xs transition-all cursor-pointer active:scale-95"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            Quick Edit Goals Anytime
-          </button>
-          <button
-            onClick={() => onNavigate('profile')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-[#E2E8F0] hover:border-slate-400 hover:bg-slate-50 shadow-xs transition-colors cursor-pointer"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
-            Full Settings
-          </button>
-        </div>
       </div>
 
       {/* 2. PROFILE NEEDS & GOAL FLIP CARDS */}
@@ -223,9 +207,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 </div>
                 <button
                   onClick={openQuickEditModal}
-                  className="ml-auto lg:ml-2 px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+                  className="ml-auto lg:ml-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
                 >
-                  Modify Anytime
+                  <Pencil className="w-3 h-3" /> Edit Goals
                 </button>
               </div>
             </div>
@@ -323,7 +307,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         </div>
         <div className="space-y-1">
           <h3 className="text-xs font-black text-emerald-800 uppercase tracking-wider">
-            ✦ Real FoodLens Intelligence Insight
+            FoodLens AI Insight
           </h3>
           <p className="text-sm text-[#18181B] leading-relaxed font-medium">
             {data?.healthy_next_step_insight || "Your scanned items are being analyzed in real-time. Scan foods throughout your shopping trip to receive tailored next-step dietary advice."}
@@ -511,8 +495,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-black text-[#18181B] flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-emerald-600" />
-                  Customize Goals & Dietary Anytime
+                  <SlidersHorizontal className="w-4 h-4 text-emerald-600" />
+                  Edit Goals & Dietary Preferences
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
                   Select one or more health goals and dietary preferences.

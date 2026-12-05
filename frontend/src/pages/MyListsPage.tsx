@@ -10,7 +10,7 @@ import {
   Plus,
   Search,
   X,
-  Sparkles,
+  Tag,
 } from 'lucide-react';
 
 interface MyListsPageProps {
@@ -406,7 +406,7 @@ export const MyListsPage: React.FC<MyListsPageProps> = ({ onNavigate }) => {
                     <div className="p-4 rounded-2xl bg-[#DDF3E7]/40 border border-[#164B3A]/20 space-y-2.5">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span className="text-[11px] font-black uppercase tracking-wider text-[#164B3A] flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5" /> Brand Picks You Can Add Within Remaining ₹{remaining}
+                          <Tag className="w-3.5 h-3.5" /> Brand Picks You Can Add Within Remaining ₹{remaining}
                         </span>
                       </div>
                       <div className="grid sm:grid-cols-3 gap-2">
@@ -512,7 +512,7 @@ export const MyListsPage: React.FC<MyListsPageProps> = ({ onNavigate }) => {
             <div className="flex items-center justify-between border-b border-[#E5E9E6] pb-3">
               <div>
                 <h3 className="font-black text-base text-[#17201C] flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-[#164B3A]" /> Add Item to Checklist
+                  <Plus className="w-4 h-4 text-[#164B3A]" /> Add Item to Checklist
                 </h3>
                 <p className="text-[11px] text-[#5A6561] font-medium">
                   Browse Gen-Z & global packaged items available in India, Indian staples, or add a custom item

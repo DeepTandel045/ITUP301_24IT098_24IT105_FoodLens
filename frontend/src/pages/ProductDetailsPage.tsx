@@ -553,11 +553,11 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
         </div>
       </div>
 
-      {/* 5. ✦ FOODLENS AI INSIGHT & MORE SUGGESTIONS */}
-      <div className="card-forest p-6 sm:p-8 space-y-5 relative shadow-lg">
+      {/* 5. FOODLENS AI INSIGHT & PIN-POINTED SUGGESTIONS */}
+      <div className="card-forest p-6 sm:p-8 space-y-4 relative shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[#B9F24A] font-black text-sm uppercase tracking-wider">
-            <Sparkles className="w-5 h-5 text-[#B9F24A]" /> ✦ FoodLens AI Insight & Suggestions
+            <Sparkles className="w-5 h-5 text-[#B9F24A]" /> FoodLens AI Insight
           </div>
           {altData?.verdict_status && (
             <span
@@ -575,34 +575,30 @@ export const ProductDetailsPage: React.FC<ProductDetailsPageProps> = ({ scanResu
         </div>
 
         <p className="text-white text-sm leading-relaxed font-medium whitespace-pre-line">
-          {score.ai_explanation || "This product has been evaluated against your personal health goals and ingredient rules."}
+          {(score.ai_explanation || 'Evaluated against your active goals and ingredient rules.')
+            .replace(/\*\*/g, '')
+            .replace(/\*Note:[\s\S]*$/i, '')
+            .trim()}
         </p>
 
-        {score.healthy_next_step && (
-          <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-emerald-100 font-semibold leading-relaxed">
-            <span className="font-black text-[#B9F24A] uppercase tracking-wider mr-1.5">Next Step:</span>
-            {score.healthy_next_step}
-          </div>
-        )}
-
-        {/* Actionable AI Suggestions List */}
+        {/* Pin-Pointed AI Suggestions List */}
         {altsLoading ? (
-          <div className="text-xs text-white/70 font-semibold">Generating personalized AI suggestions & healthier alternatives...</div>
+          <div className="text-xs text-white/70 font-semibold">Generating quick suggestions...</div>
         ) : altData?.ai_suggestions && altData.ai_suggestions.length > 0 ? (
-          <div className="pt-3 border-t border-white/15 space-y-2.5">
+          <div className="pt-3 border-t border-white/15 space-y-2">
             <span className="text-[11px] font-black uppercase tracking-wider text-[#B9F24A] flex items-center gap-1.5">
-              <Lightbulb className="w-4 h-4 text-[#B9F24A]" /> More Suggestions Tailored To Your Goals
+              <Lightbulb className="w-4 h-4 text-[#B9F24A]" /> Key Actions
             </span>
             <ul className="space-y-2">
-              {altData.ai_suggestions.map((tip, idx) => (
+              {altData.ai_suggestions.slice(0, 3).map((tip, idx) => (
                 <li
                   key={idx}
-                  className="p-3 rounded-xl bg-white/10 border border-white/10 text-xs text-white/95 font-medium leading-relaxed flex items-start gap-2.5"
+                  className="p-2.5 px-3 rounded-xl bg-white/10 border border-white/10 text-xs text-white/95 font-medium leading-snug flex items-start gap-2.5"
                 >
-                  <span className="w-5 h-5 rounded-full bg-[#B9F24A] text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-5 h-5 rounded-full bg-[#B9F24A] text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
-                  <span>{tip}</span>
+                  <span>{tip.replace(/\*\*/g, '')}</span>
                 </li>
               ))}
             </ul>

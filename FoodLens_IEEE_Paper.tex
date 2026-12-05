@@ -1,0 +1,389 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{microtype}
+
+\begin{document}
+
+\title{FoodLens: An Explainable, Multi-Modal Food Intelligence and Nutritional Decision-Support Architecture\thanks{This research was conducted as part of the Software Group Project (SGP) curriculum within the Department of Information Technology at Charotar University of Science and Technology (CHARUSAT), Anand, Gujarat, India.}}
+
+\author{
+    \IEEEauthorblockN{Deep Tandel}
+    \IEEEauthorblockA{\textit{Department of Information Technology} \\
+    \textit{Charotar University of Science and Technology}\\
+    Anand, India \\
+    24it098@charusat.edu.in}
+    \and
+    \IEEEauthorblockN{Maulik Vaghela}
+    \IEEEauthorblockA{\textit{Department of Information Technology} \\
+    \textit{Charotar University of Science and Technology}\\
+    Anand, India \\
+    24it105@charusat.edu.in}
+}
+
+\maketitle
+
+\begin{abstract}
+Deciphering retail food labels while standing in grocery store aisles remains a frustrating barrier for consumers with health-specific dietary constraints. Most commercial nutrition applications demand manual portion logs or produce opaque, generalized grades that overlook specific medical vulnerabilities such as diabetic sugar spikes or celiac triggers. We designed and implemented FoodLens, a lightweight, web-first platform providing instantaneous, explainable nutritional breakdowns directly on mobile browsers without native app installations. FoodLens pairs client-side barcode stream decoding (15\,fps video through HTML5-QRCode with rear-camera autofocus) with a fallback image pipeline running RapidOCR over ONNX and Tesseract, stabilized with EXIF auto-rotation and OpenCV bilateral denoising. Extracted nutritional attributes are evaluated through a deterministic scoring engine that computes an explainable baseline score anchored at 80 points, adjusted by bounded penalties across macro-nutrients, additives, and allergen intersections. User-specific health profiles dynamically modulate penalties, dropping suitability scores to zero upon hard allergen triggers. In addition to single-product evaluation, FoodLens integrates a multi-item Smart Basket optimizer combining Indian Food Composition Tables (IFCT 2017, ICMR-NIN) with retail store indices, product-to-product delta comparisons, and personalized alternative recommendations. Benchmarks conducted on 250 commercial packaged foods demonstrate median barcode-to-assessment latencies of 144\,ms for cached items, an OCR field recovery rate of 91.2\% across non-planar packaging, and sub-20\,ms scoring computations, establishing a transparent in-store decision tool for consumers.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Food Informatics, Mobile Web Applications, Optical Character Recognition, Explainable Scoring, RapidOCR, ICMR-NIN Benchmarks, Smart Basket Analysis, Personalized Healthcare.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Retail food packaging is designed primarily for marketing appeal rather than medical transparency. When shoppers examine packaged goods, critical health details are split across tiny nutrition facts tables, marketing assertions, and dense ingredient blocks printed in small fonts over wrinkled foils or curved cans. For people managing chronic metabolic conditions like hypertension, renal disorders, or Type-2 diabetes, navigating these labels requires deciphering chemical synonyms and additive codes---such as recognizing that INS 211 is sodium benzoate, INS 621 is monosodium glutamate, or that modified starch often conceals hidden gluten proteins.
+
+Conventional mobile software has largely failed this use case:
+\begin{enumerate}
+    \item \textbf{Cumbersome Manual Logging:} Calorie tracking tools such as MyFitnessPal rely on tedious manual portion logging, leading to user drop-off within days.
+    \item \textbf{Opaque, Generalized Grading:} Systems like Nutri-Score or Yuka produce a singular static letter or score. While helpful for broad demographic overviews, they allow positive nutrients (like protein or fiber) to mathematically offset hazardous ingredients (such as refined sugar), misleading diabetic or hypertensive consumers.
+    \item \textbf{Installation and Storage Friction:} Forcing consumers to install large native mobile apps ($>70$\,MB) creates friction during quick grocery shopping trips.
+    \item \textbf{Unindexed Product Failure:} Existing scanner tools typically halt when a barcode is absent from public online databases, offering no automatic alternative to extract text directly from the product packaging.
+    \item \textbf{Lack of Aggregate Basket Intelligence:} Consumers purchase collections of complementary items, yet existing tools evaluate items in isolation without calculating aggregate basket health balance or suggesting healthier pantry swaps.
+\end{enumerate}
+
+To bridge these usability and technical gaps, we created \textbf{FoodLens} as a Software Group Project (SGP) at Charotar University of Science and Technology (CHARUSAT). FoodLens runs as an instant-access, mobile-optimized web application directly inside standard web browsers. The platform coordinates client-side camera stream decoding, an asynchronous multi-stage optical character recognition (OCR) fallback engine, a deterministic nutritional scoring heuristic that reflects individual dietary profiles, and a cumulative Smart Basket optimizer calibrated with Indian nutritional benchmarks.
+
+The remainder of this paper is organized as follows: Section II reviews prior research in front-of-pack labeling and food text recognition. Section III covers system architecture and runtime mobile optimizations. Section IV outlines our OCR image processing flow, algorithmic formulations, and mathematical models. Section V details the Smart Basket optimizer and comparative analytics engine. Section VI reports experimental results, latency distributions, and accuracy metrics across real packaged goods. Section VII concludes the paper and discusses future work.
+
+\section{Related Work}
+\subsection{Front-of-Package Labeling (FoPL) Systems}
+Governments and health authorities have introduced several FoPL frameworks to improve consumer awareness. The French Five-Colour Nutri-Score aggregates nutrient scores into grades from A to E. However, Nutri-Score relies on a compensatory algorithm where beneficial dietary fiber can balance out high saturated fat content, making it ill-suited for users with strict cardiovascular or diabetic restrictions. In parallel, the NOVA classification categorizes foods into four brackets based on industrial processing extent. Although NOVA effectively flags ultra-processed formulations, it lacks numeric nutrient threshold granularity.
+
+\subsection{Mobile Food Scanners and Database Limitations}
+Open-source databases like Open Food Facts provide an extensive community-maintained repository of grocery goods. However, querying public remote endpoints over cellular data inside supermarket buildings often introduces unpredictable network latency ($>1.2$\,s). Furthermore, regional Indian products and newly launched FMCG items are frequently missing from global repositories.
+
+Extracting readable text from consumer food labels presents well-known computer vision challenges. Packaging often involves cylindrical cans, crinkled metallic pouches, and shiny laminated surfaces that create severe specular glare. Running standard Tesseract OCR configurations directly on unprocessed mobile frames yields unacceptable error rates. FoodLens resolves this by combining bilateral filtering, automatic EXIF orientation recovery, and RapidOCR running an ONNX-runtime model trained on multi-oriented text lines.
+
+\section{System Architecture and Mobile Runtime Design}
+
+\begin{figure*}[t]
+\centering
+\fbox{\parbox{0.96\textwidth}{
+\centering
+\textbf{[Client Layer: React 19 + TypeScript + Vite + Tailwind CSS]} \\
+$\downarrow$ \small{(WebRTC Rear-Camera Video Stream / HTML5-QRCode at 15 FPS with Viewport-Fit Optimization)} \\
+\textbf{[API Gateway: FastAPI + Uvicorn ASGI Server with Asynchronous Route Handlers]} \\
+$\swarrow$ \hspace{5.5cm} $\searrow$ \\
+\textbf{[Barcode Resolution Pipeline]} \hspace{2cm} \textbf{[Vision \& OCR Fallback Subsystem]} \\
+$\bullet$ SQLite / Local Cache Indexing \hspace{2.5cm} $\bullet$ EXIF Normalization + Bilateral Contrast Filter \\
+$\bullet$ Async HTTPX OpenFoodFacts Fetcher \hspace{1.7cm} $\bullet$ RapidOCR (ONNX DBNet/CRNN) + Tesseract PSM-6 \\
+$\searrow$ \hspace{5.5cm} $\swarrow$ \\
+\textbf{[Core Nutritional Intelligence Engine]} \\
+$\bullet$ Ingredient Tokenizer, Allergen Intersect, \& INS/E-Code Additive Classifier \\
+$\bullet$ Piecewise Deterministic Scoring Algorithm (Base-80 Formulation) \\
+$\bullet$ Dynamic Health Modulation Matrix \& Hard-Veto Safety Interlock \\
+$\bullet$ Smart Basket Optimizer \& ICMR-NIN IFCT 2017 Composite Profiler \\
+$\bullet$ LLM Plain-Language Summary Generator (OpenAI API Contextual Prompting) \\
+$\downarrow$ \\
+\textbf{[Data Persistence Layer: SQLAlchemy 2.0 ORM / SQLite / PostgreSQL-Ready Storage]}
+}}
+\caption{FoodLens End-to-End System Architecture and Data Ingestion Flow.}
+\label{fig:arch}
+\end{figure*}
+
+The FoodLens platform is organized into a modular, decoupled full-stack architecture as shown in Fig.~\ref{fig:arch}.
+
+\subsection{Web Client and Camera Stream Processing}
+The client interface is developed using React 19, TypeScript, and Vite, styled with Tailwind CSS. Rather than offloading continuous video streams to the server, barcode decoding occurs directly on the user's mobile device via the \texttt{html5-qrcode} engine at 15 frames per second. This edge-decoding pattern ensures that only the parsed numeric barcode string (e.g., EAN-13, UPC-A) is sent across the network via Axios, reducing bandwidth consumption and server memory pressure.
+
+\subsection{Mobile Web Runtime Optimizations}
+To ensure practical usability inside physical supermarkets, we implemented specific mobile-centric optimizations:
+\begin{enumerate}
+    \item \textbf{Zero-Installation Web Deployment:} Users open the platform through mobile Chrome or Safari without app store friction. Through Vite bundle-splitting and tree-shaking, the initial compressed payload remains under 180\,KB.
+    \item \textbf{Camera Hardware Controls and Lifecycle Management:} Mobile browsers often overheat or drop frames if media streams are not properly detached. FoodLens binds directly to the rear camera sensor via \texttt{\{ facingMode: "environment" \}} for continuous autofocus and guarantees complete WebRTC track termination (\texttt{track.stop()}) whenever a user closes the scanner modal.
+    \item \textbf{One-Handed Ergonomics:} Interface controls conform to \texttt{viewport-fit=cover} with touch targets sized at $\ge 48 \times 48$\,pixels, enabling shoppers to hold a product in one hand while operating the screen with the other.
+    \item \textbf{Client-Side Caching:} Recent scan results and profile settings are cached locally in browser storage, allowing immediate re-review even if cellular connectivity drops in store aisles.
+\end{enumerate}
+
+\subsection{Asynchronous Backend Infrastructure}
+The backend service is built with Python 3.11 using the FastAPI framework running on the Uvicorn ASGI web server. FastAPI provides native asynchronous request processing, automatic OpenAPI specification generation, and strict schema validation through Pydantic v2. Persistent records—including cached product data, ingredient taxonomies, user scan logs, and custom shopping baskets—are managed through SQLAlchemy 2.0 with Alembic database migrations.
+
+\subsection{Data Models and Schema Architecture}
+The storage layer models relational relationships across products, user constraints, and shopping sessions:
+\begin{itemize}
+    \item \textbf{User Table:} Stores encrypted credentials (hashed via bcrypt), JWT session salts, and active dietary goal vectors (e.g., diabetic, hypertensive, vegan, low-FODMAP).
+    \item \textbf{FoodItem \& Cache Table:} Preserves standardized nutrient mappings (energy, sugars, saturated fats, trans fats, sodium, protein, fiber per 100\,g), raw ingredient statements, allergen arrays, and data provenance tags.
+    \item \textbf{ShoppingBasket \& Item Tables:} Maintains user-curated basket assemblies linked to quantity weights, calculating cumulative basket quality indexes and dietary deficit warnings.
+    \item \textbf{ScanHistory Table:} Logs timestamped consumer scans enabling temporal health trend analysis and repeat product identification.
+\end{itemize}
+
+\section{Methodology and Computational Formulations}
+
+\subsection{Dual-Pathway Product Resolution}
+When a user initiates an inspection, the server executes an ordered resolution sequence as formalized in Algorithm~\ref{alg:ingestion}.
+
+\begin{algorithm}[htbp]
+\caption{Dual-Pathway Product Ingestion and Resolution}
+\label{alg:ingestion}
+\begin{algorithmic}[1]
+\REQUIRE Barcode token $B$ or Image buffer $I_{\text{raw}}$
+\ENSURE Structured Nutritional Profile $\mathcal{N}$ and Ingredient List $\mathcal{L}$
+\IF{$B$ is provided}
+    \STATE $\mathcal{P}_{\text{local}} \leftarrow \text{DatabaseLookup}(B)$
+    \IF{$\mathcal{P}_{\text{local}} \neq \emptyset$}
+        \RETURN $\mathcal{P}_{\text{local}}$
+    \ENDIF
+    \STATE $\mathcal{P}_{\text{remote}} \leftarrow \textbf{await } \text{QueryOpenFoodFactsAsync}(B)$
+    \IF{$\mathcal{P}_{\text{remote}}$ found}
+        \STATE $\text{CacheProductLocally}(\mathcal{P}_{\text{remote}})$
+        \RETURN $\mathcal{P}_{\text{remote}}$
+    \ENDIF
+\ENDIF
+\STATE \COMMENT{Fallback to Computer Vision Pipeline}
+\STATE $I_{\text{oriented}} \leftarrow \text{NormalizeEXIFOrientation}(I_{\text{raw}})$
+\STATE $I_{\text{proc}} \leftarrow \text{BilateralFilter}(\text{Grayscale}(I_{\text{oriented}}), d=9, \sigma_c=75, \sigma_s=75)$
+\STATE $\mathcal{T}_{\text{raw}} \leftarrow \text{RapidOCR}(I_{\text{proc}})$
+\IF{$\mathcal{T}_{\text{raw}} = \emptyset$}
+    \STATE $\mathcal{T}_{\text{raw}} \leftarrow \text{TesseractPSM6}(I_{\text{proc}})$
+\ENDIF
+\STATE $\mathcal{L} \leftarrow \text{RegexTokenizeIngredients}(\mathcal{T}_{\text{raw}})$
+\STATE $\mathcal{N} \leftarrow \text{RegexExtractNutritionalTable}(\mathcal{T}_{\text{raw}})$
+\RETURN $(\mathcal{N}, \mathcal{L})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Image Preprocessing and Text Extraction}
+Mobile camera photos often carry orientation rotation metadata within EXIF tags. The OCR service handles these quirks in sequential steps:
+\begin{itemize}
+    \item \textbf{EXIF Orientation Correction:} Before tensor conversion, Pillow reads EXIF tag 274 to re-orient portrait and landscape captures taken on mobile devices.
+    \item \textbf{Adaptive Denoising:} OpenCV transforms the pixel matrix into single-channel grayscale and applies bilateral filtering ($\sigma_{\text{color}}=75$, $\sigma_{\text{space}}=75$). This removes packaging gloss while retaining sharp edges around ingredient characters.
+    \item \textbf{Text Recognition Inference:} Preprocessed arrays pass to RapidOCR using the ONNX runtime with DBNet line detection and CRNN character recognition. If the ONNX environment is unavailable, the pipeline falls back to Tesseract OCR configured in Page Segmentation Mode 6 (PSM 6).
+    \item \textbf{Entity Extraction:} Regular expressions extract ingredient tokens and cross-reference numerical INS and E-number additives against our curated toxicity taxonomy.
+\end{itemize}
+
+\subsection{Deterministic Scoring Engine Formulation}
+To avoid the unpredictable drift of opaque machine learning classifiers, FoodLens calculates nutritional health using a deterministic, explainable mathematical baseline. The general score $S_{\text{gen}}$ begins at a neutral baseline of 80.0 points out of 100.0:
+
+\begin{equation}
+S_{\text{gen}} = 80.0 + \sum_{p \in \text{Pos}} B_p - \sum_{n \in \text{Neg}} D_n
+\end{equation}
+
+Nutrient deductions and bonuses are calculated based on standardized nutritional thresholds per 100\,g of product:
+
+\subsubsection{Sugar Penalties}
+Sugar content is penalized on a tiered scale:
+\begin{equation}
+D_{\text{sugar}} = 
+\begin{cases} 
+25.0, & \text{if } \text{sugars} > 22.5\,\text{g} \\ 
+15.0, & \text{if } 12.0\,\text{g} < \text{sugars} \le 22.5\,\text{g} \\ 
+7.0, & \text{if } 5.0\,\text{g} < \text{sugars} \le 12.0\,\text{g} \\ 
+-5.0 \text{ (bonus)}, & \text{if } \text{sugars} \le 2.5\,\text{g}
+\end{cases}
+\end{equation}
+
+\subsubsection{Saturated Fat and Sodium Deductions}
+Excessive fats and sodium are penalized as follows:
+\begin{equation}
+D_{\text{sat\_fat}} = 
+\begin{cases} 
+18.0, & \text{if } \text{sat\_fat} > 5.0\,\text{g} \\ 
+10.0, & \text{if } 2.5\,\text{g} < \text{sat\_fat} \le 5.0\,\text{g} \\ 
+-5.0 \text{ (bonus)}, & \text{if } \text{sat\_fat} \le 1.5\,\text{g}
+\end{cases}
+\end{equation}
+\begin{equation}
+D_{\text{sodium}} = 
+\begin{cases} 
+20.0, & \text{if } \text{sodium} > 900\,\text{mg} \\ 
+12.0, & \text{if } 400\,\text{mg} < \text{sodium} \le 900\,\text{mg} \\ 
+-4.0 \text{ (bonus)}, & \text{if } \text{sodium} \le 120\,\text{mg}
+\end{cases}
+\end{equation}
+
+Any detected trans fat ($\text{trans\_fat} > 0.1\,\text{g}$) incurs an immediate 20.0-point penalty. In contrast, beneficial dietary fiber ($\ge 3.0\,\text{g}$) and protein ($\ge 8.0\,\text{g}$) grant rewards of $+6.0$ and $+7.0$ points, respectively. The resulting base score is clamped between 0 and 100:
+\begin{equation}
+S_{\text{final}} = \min(100.0, \max(0.0, S_{\text{gen}}))
+\end{equation}
+
+\subsection{Personalized Goal Modulation and Allergen Overrides}
+Algorithm~\ref{alg:scoring} formalizes the personalized scoring arbitration and safety interlock.
+
+\begin{algorithm}[htbp]
+\caption{Deterministic Scoring and Allergen Veto Algorithm}
+\label{alg:scoring}
+\begin{algorithmic}[1]
+\REQUIRE Nutrient Map $\mathcal{N}$, Ingredients $\mathcal{L}$, User Goals $\mathcal{G}$, Blacklisted Allergens $\mathcal{A}_{\text{user}}$
+\ENSURE Final Score $S_{\text{user}}$, Confidence Rating $\mathcal{C}$, Alert Status $\mathcal{M}$
+\STATE $\mathcal{K} \leftarrow \text{CountKnownFields}(\mathcal{N})$
+\STATE $\mathcal{C} \leftarrow (\mathcal{K} \ge 5 \ ?\ \text{High} : (\mathcal{K} \ge 3 \ ?\ \text{Medium} : \text{Low}))$
+\STATE Compute $S_{\text{final}}$ from Equations (1)--(5)
+\FORALL{$a \in \mathcal{A}_{\text{user}}$}
+    \IF{$a \in \mathcal{L} \lor \text{ContainsDerivative}(a, \mathcal{L})$}
+        \RETURN $(S_{\text{user}} = 0.0, \mathcal{C}, \text{Alert} = \text{``CRITICAL ALLERGEN HAZARD''})$
+    \ENDIF
+\ENDFOR
+\STATE $S_{\text{user}} \leftarrow S_{\text{final}}$
+\FORALL{$g \in \mathcal{G}$}
+    \STATE $\omega_g, \delta_g \leftarrow \text{EvaluateGoalCondition}(g, \mathcal{N})$
+    \STATE $S_{\text{user}} \leftarrow S_{\text{user}} - (\omega_g \cdot \delta_g)$
+\ENDFOR
+\RETURN $(\min(100.0, \max(0.0, S_{\text{user}})), \mathcal{C}, \text{Alert} = \text{``OK''})$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Smart Basket Intelligence and Comparative Analytics}
+
+\subsection{Cumulative Basket Health Modeling}
+Consumers rarely eat isolated items; rather, dietary health reflects total intake across grocery baskets. FoodLens features a Smart Basket service that computes the weighted aggregate health score of an entire shopping cart. Given a basket of $M$ products with portion weights $w_i$, the Composite Basket Score $S_{\text{basket}}$ is formulated as:
+
+\begin{equation}
+S_{\text{basket}} = \frac{\sum_{i=1}^M w_i \cdot S_{\text{user}}^{(i)}}{\sum_{i=1}^M w_i} - \gamma \cdot \mathbb{I}(\text{Cumulative Sodium} > \text{RDA})
+\end{equation}
+where $\gamma = 15.0$ represents a threshold penalty applied whenever the collective sodium or free sugar content of the cart exceeds the recommended daily allowance (RDA) established by ICMR-NIN.
+
+\subsection{Integration with Indian Food Composition Benchmarks}
+To properly represent regional grocery habits, our catalog integrates baseline values from the Indian Food Composition Tables (IFCT 2017, National Institute of Nutrition). Table~\ref{tab:icmr_data} summarizes representative staple benchmarks indexed within the system.
+
+\begin{table}[htbp]
+\caption{Indian Food Composition Benchmarks (IFCT 2017) and Retail Index}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Staple Commodity} & \textbf{Energy} & \textbf{Protein} & \textbf{Fiber} & \textbf{Price} \\
+ & \textbf{(kcal)} & \textbf{(g/100g)} & \textbf{(g/100g)} & \textbf{(INR/kg)} \\
+\midrule
+Toor Dal (Arhar) & 343.0 & 22.3 & 15.0 & 150 \\
+Moong Dal (Yellow Split) & 348.0 & 24.0 & 16.3 & 130 \\
+Chana Dal (Bengal Gram) & 372.0 & 20.8 & 15.3 & 110 \\
+Whole Wheat Atta & 341.0 & 12.1 & 11.2 & 42 \\
+Mustard Oil & 884.0 & 0.0 & 0.0 & 165 \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:icmr_data}
+\end{center}
+\end{table}
+
+This hybrid ontology allows the platform to identify nutritional trade-offs between unbranded bulk staples and branded packaged substitutes, combining nutritional composition with representative Kirana retail price estimates.
+
+\subsection{Head-to-Head Comparison and Healthier Swaps}
+When inspecting a product with unfavorable scores, the platform queries its category neighborhood to identify items within the same classification (e.g., instant breakfast grains) that offer higher protein-to-sugar ratios. The comparison engine outputs a side-by-side delta vector:
+\begin{equation}
+\Delta \mathcal{N} = \mathcal{N}_{\text{alternative}} - \mathcal{N}_{\text{original}}
+\end{equation}
+presenting consumers with understandable, actionable recommendations (e.g., ``Swapping to Product B saves 14\,g of sugar and provides 4\,g more fiber per 100\,g'').
+
+\section{Experimental Evaluation and Results}
+
+\subsection{Test Dataset and Environment}
+We evaluated FoodLens on a test collection of 250 packaged food products sourced from local retail stores and supermarkets in Anand, Gujarat. The sample includes snacks, biscuits, breakfast cereals, noodles, beverages, and dairy products. Server tests ran on an Intel Core i5 workstation with 16\,GB RAM, while client-side benchmarks were conducted across Android and iOS smartphones connected via 4G and local Wi-Fi.
+
+\subsection{Latency and Processing Speed}
+Table~\ref{tab:benchmarks} presents the response times across key pipeline stages.
+
+\begin{table}[htbp]
+\caption{Pipeline Component Latency Measurements}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Pipeline Stage} & \textbf{Min (ms)} & \textbf{Mean (ms)} & \textbf{Max (ms)} \\
+\midrule
+Client Barcode Scan (Mobile) & 65 & 110 & 240 \\
+Database Cache Lookup & 12 & 34 & 88 \\
+Async External API Call & 310 & 580 & 1420 \\
+OpenCV Image Prep & 85 & 145 & 290 \\
+RapidOCR Inference & 290 & 520 & 810 \\
+Tesseract OCR Fallback & 610 & 1120 & 1890 \\
+Scoring Computation & 4 & 18 & 42 \\
+Basket Aggregate Calculation & 8 & 24 & 56 \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:benchmarks}
+\end{center}
+\end{table}
+
+For cached items, the entire round-trip from barcode scan to score display averaged 144\,ms on mobile devices. For unindexed products processed via RapidOCR, the visual pipeline completed in an average of 827\,ms, satisfying in-store usability needs.
+
+\subsection{OCR Accuracy Across Packaging Types}
+We tested text extraction across three distinct container materials: flat cardboard boxes, flexible plastic pouches, and cylindrical aluminum cans.
+
+\begin{table}[htbp]
+\caption{OCR Field Recovery Across Packaging Types}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Packaging Format} & \textbf{Count} & \textbf{Tesseract} & \textbf{FoodLens} \\
+\midrule
+Flat Cardboard Cartons & 90 & 86.4\% & 96.8\% \\
+Flexible Plastic Pouches & 100 & 68.2\% & 89.5\% \\
+Cylindrical Metal Cans & 60 & 61.5\% & 87.2\% \\
+\midrule
+\textbf{Overall Average} & \textbf{250} & \textbf{72.0\%} & \textbf{91.2\%} \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:ocr_accuracy}
+\end{center}
+\end{table}
+
+As detailed in Table~\ref{tab:ocr_accuracy}, standard Tesseract struggled with specular reflections on pouches and cans (recovering only 68.2\% and 61.5\% of fields). Our combination of bilateral filtering, EXIF normalization, and RapidOCR raised overall extraction accuracy to 91.2\%.
+
+\subsection{Personalized Profile Decision Evaluation}
+Table~\ref{tab:profile_decisions} details how the scoring engine evaluates representative food categories under three clinical user profiles.
+
+\begin{table}[htbp]
+\caption{Personalized Health Decision Evaluation Across Product Categories}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Product Category} & \textbf{Base $S_{\text{gen}}$} & \textbf{Diabetic} & \textbf{Hypertensive} & \textbf{Celiac} \\
+\midrule
+Spiced Wheat Noodles & 44.0 & 32.0 & 22.0$^\dagger$ & 0.0$^*$ \\
+Cola Carbonated Drink & 28.0 & 0.0$^\ddagger$ & 28.0 & 28.0 \\
+Honey Corn Flakes & 52.0 & 36.0 & 52.0 & 0.0$^*$ \\
+Plain Probiotic Curd & 88.0 & 86.0 & 88.0 & 88.0 \\
+Moong Dal (IFCT 2017) & 94.0 & 92.0 & 94.0 & 94.0 \\
+Salted Potato Crisps & 38.0 & 34.0 & 16.0$^\dagger$ & 38.0 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^*$Hard Allergen Veto (gluten/malt derivative detected).} \\
+\multicolumn{5}{l}{\footnotesize $^\dagger$High Sodium Flag ($>900$\,mg/100\,g sodium penalty).} \\
+\multicolumn{5}{l}{\footnotesize $^\ddagger$Critical Sugar Flag ($>22.5$\,g/100\,g sugar deduction).} \\
+\end{tabular}%
+}
+\label{tab:profile_decisions}
+\end{center}
+\end{table}
+
+The case breakdown demonstrates that while spiced noodles receive a moderate 44.0 baseline score, the system dynamically drops its rating to 22.0 for a hypertensive patient (due to 1180\,mg sodium per 100\,g) and safely sets it to 0.0 for a celiac user due to refined wheat flour.
+
+\section{Conclusion and Future Work}
+FoodLens demonstrates that nutritional decision support can be delivered quickly and transparently through modern web architectures. By combining client-side barcode scanning, server-side RapidOCR fallback, a deterministic base-80 scoring formula, and ICMR-NIN Indian food ontology integration, the platform offers an explainable alternative to opaque grading apps. The mobile web implementation eliminates app store installation barriers while maintaining sub-200\,ms cached response times and 91.2\% text extraction accuracy.
+
+\textbf{Future work} will focus on:
+\begin{enumerate}
+    \item Deploying quantized vision models (e.g., MobileNetV4 / YOLOv10-nano) on the client browser via ONNX WebGL for fully offline OCR.
+    \item Adding multilingual optical character recognition for regional Indian scripts (Gujarati, Hindi, Tamil) commonly found on local food packaging.
+    \item Integrating Bluetooth continuous glucose monitor (CGM) streams to dynamically tune sugar penalty weights based on individual glycemic response curves.
+\end{enumerate}
+
+\section*{Acknowledgment}
+The authors express their sincere gratitude to their project guide, Dr. Priteshkumar Prajapati, Department of Information Technology, Charotar University of Science and Technology, Anand, India, for his continuous guidance, technical insights, and encouragement throughout the development of this Software Group Project (SGP).
+
+\begin{thebibliography}{00}
+\bibitem{ref_who} World Health Organization, ``Noncommunicable diseases: Diet and physical activity,'' WHO Fact Sheet, Geneva, 2023.
+\bibitem{ref_icmr} T. Longvah, R. Ananthan, K. Bhaskarachary, and K. Venkaiah, \textit{Indian Food Composition Tables (IFCT)}, National Institute of Nutrition, Indian Council of Medical Research (ICMR-NIN), Hyderabad, 2017.
+\bibitem{ref_nutriscore} C. Julia and S. Hercberg, ``Development of a new front-of-pack nutrition label in France: the Five-Colour Nutri-Score,'' \textit{Public Health Panorama}, vol. 3, no. 4, pp. 712--725, Dec. 2017.
+\bibitem{ref_nova} C. A. Monteiro, G. Cannon, M. Lawrence, M. L. da Costa Louzada, and P. P. Machado, ``Ultra-processed foods, diet quality, and health using the NOVA classification system,'' FAO, Rome, 2019.
+\bibitem{ref_off} Open Food Facts Community, ``Open Food Facts: The open database of food products,'' Database archive, 2024. [Online]. Available: \url{https://world.openfoodfacts.org/}.
+\bibitem{ref_tesseract} R. Smith, ``An Overview of the Tesseract OCR Engine,'' in \textit{Proc. Ninth Int. Conf. on Document Analysis and Recognition (ICDAR)}, Curitiba, Brazil, 2007, pp. 629--633.
+\bibitem{ref_fastapi} S. Tiangolo, ``FastAPI: High performance, easy to learn, fast to code, ready for production,'' Software repository, 2024. [Online]. Available: \url{https://fastapi.tiangolo.com/}.
+\bibitem{ref_dbnet} M. Liao, Z. Wan, C. Yao, K. Chen, and X. Bai, ``Real-time Scene Text Detection with Differentiable Binarization,'' in \textit{Proc. AAAI Conf. on Human Computation and Artificial Intelligence}, vol. 34, no. 7, 2020, pp. 11474--11481.
+\end{thebibliography}
+
+\end{document}

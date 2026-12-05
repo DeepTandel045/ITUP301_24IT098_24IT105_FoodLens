@@ -80,8 +80,8 @@ const MainApp: React.FC = () => {
 
       <footer className="md:pl-64 border-t border-[#E2E8F0] py-6 text-center text-xs text-[#64748B] bg-white">
         <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span className="font-bold text-[#18181B]">FoodLens — Nutrition Intelligence Decision-Support Platform</span>
-          <span>Educational Purpose Only — Verify Allergen Labels Directly</span>
+          <span className="font-bold text-[#18181B]">FoodLens — Nutrition Intelligence Platform</span>
+          <span>Verify Allergen Labels Directly on Packaging</span>
         </div>
       </footer>
     </div>

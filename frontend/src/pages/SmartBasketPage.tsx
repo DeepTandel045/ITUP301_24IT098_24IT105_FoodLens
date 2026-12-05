@@ -11,7 +11,7 @@ import {
   Plus, 
   Minus, 
   Trash2, 
-  Sparkles, 
+  ShoppingBag, 
   Info, 
   Save, 
   AlertCircle,
@@ -218,7 +218,7 @@ export const SmartBasketPage: React.FC<SmartBasketPageProps> = ({ onNavigate }) 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-black uppercase tracking-wider border border-slate-200">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-600" /> Decision-Support System
+            <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" /> Smart Grocery Planner
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-[#18181B] tracking-tight">
             Smart Basket Grocery Planner
@@ -449,7 +449,7 @@ export const SmartBasketPage: React.FC<SmartBasketPageProps> = ({ onNavigate }) 
             </div>
           ) : (
             <>
-              <Sparkles className="w-4 h-4 text-[#B9F24A]" />
+              <ShoppingBag className="w-4 h-4 text-[#B9F24A]" />
               Generate Smart Basket for ₹{budgetInr}
             </>
           )}
@@ -518,7 +518,7 @@ export const SmartBasketPage: React.FC<SmartBasketPageProps> = ({ onNavigate }) 
             <div className="card-mint p-5 space-y-2.5 shadow-xs">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-black uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-emerald-600" /> Recommended Brands & Picks Within ₹{budgetInr} Budget
+                  <Check className="w-4 h-4 text-emerald-600" /> Recommended Brands & Picks Within ₹{budgetInr} Budget
                 </span>
                 <span className="text-[11px] font-extrabold text-emerald-900 bg-white/80 px-2.5 py-0.5 rounded-full border border-emerald-200">
                   ₹{Math.max(0, remainingBudget)} remaining
@@ -588,7 +588,7 @@ export const SmartBasketPage: React.FC<SmartBasketPageProps> = ({ onNavigate }) 
 
                     {/* Transparent Rationale Badge */}
                     <p className="text-xs text-slate-600 font-semibold flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
                       {item.rationale}
                     </p>
 

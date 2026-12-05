@@ -24,7 +24,7 @@ async def generate_score_explanation(
     user_goal: Union[str, List[str]],
     breakdown: Dict[str, Any]
 ) -> str:
-    """Generate plain-English, educational score explanation using OpenAI or intelligent offline generator."""
+    """Generate concise, pin-pointed plain-text score summary using OpenAI or offline generator."""
     goal_label = format_goals_label(user_goal)
     if settings.OPENAI_API_KEY:
         try:
@@ -32,29 +32,24 @@ async def generate_score_explanation(
         except Exception:
             pass
 
-    # Offline intelligent fallback generator
-    positives = [p["factor"] for p in breakdown.get("positive", [])]
-    negatives = [n["factor"] for n in breakdown.get("negative", [])]
-    warnings = [w["factor"] for w in breakdown.get("goal_warnings", [])]
+    positives = [p["factor"] for p in breakdown.get("positive", [])][:3]
+    negatives = [n["factor"] for n in breakdown.get("negative", [])][:3]
+    warnings = [w["factor"] for w in breakdown.get("goal_warnings", [])][:2]
 
-    explanation = f"{product_name} received a General FoodLens score of **{general_score}/100**"
-    if personalized_score != general_score:
-        explanation += f" and a Personalized Suitability score of **{personalized_score}/100** tailored to your **{goal_label}** goal(s)."
-    else:
-        explanation += f" for your **{goal_label}** profile."
+    headline = (
+        f"Suitability {personalized_score}/100 (General {general_score}/100)."
+        if personalized_score != general_score
+        else f"Score {general_score}/100."
+    )
 
-    details = []
+    parts = []
     if positives:
-        details.append(f"✓ Key Strengths: {', '.join(positives[:3])}.")
-    if negatives:
-        details.append(f"⚠ Areas of Concern: {', '.join(negatives[:3])}.")
-    if warnings:
-        details.append(f"🚨 Goal Specific Alerts: {', '.join(warnings[:2])}.")
+        parts.append(f"Pros: {', '.join(positives)}")
+    concerns = warnings + negatives
+    if concerns:
+        parts.append(f"Watch: {', '.join(concerns[:3])}")
 
-    summary_note = "\n\n" + " ".join(details)
-    disclaimer = "\n\n*Note: FoodLens provides educational decision-support information, not medical advice or clinical diagnosis.*"
-
-    return explanation + summary_note + disclaimer
+    return headline + ("\n" + " • ".join(parts) + "." if parts else "")
 
 
 async def _call_openai_score_explanation(
@@ -105,14 +100,14 @@ async def _call_openai_score_explanation(
 
 
 async def generate_healthy_next_step(user_goal: Union[str, List[str]], recent_scores: List[float]) -> str:
-    """Generate educational next-step recommendation based on recent intake trends."""
-    goal_name = format_goals_label(user_goal)
-    avg_score = sum(recent_scores) / len(recent_scores) if recent_scores else 70.0
+    """Generate short, pin-pointed next-step tip based on recent scores."""
+    avg_score = round(sum(recent_scores) / len(recent_scores), 1) if recent_scores else 70.0
 
     if avg_score < 60.0:
-        return f"Based on your recent scans, your average product score ({round(avg_score, 1)}/100) is below your **{goal_name}** target. For your next meal, consider choosing fresh whole foods, lower-sodium options, or snacks with at least 3g of dietary fiber."
-    else:
-        return f"Great job maintaining a solid average score ({round(avg_score, 1)}/100) aligned with your **{goal_name}** goal! To keep up your progress, ensure adequate water intake and balance your next meal with high-quality protein."
+        return f"Recent avg {avg_score}/100 is low — prioritize whole foods, low sodium, and 3g+ fiber next meal."
+    if avg_score < 75.0:
+        return f"Moderate avg {avg_score}/100 — pair snacks with extra protein or fiber to stay on target."
+    return f"Strong avg {avg_score}/100 — keep it steady with hydration and lean protein."
 
 
 def _parse_goal_set(user_goal: Union[str, List[str]]) -> set:
@@ -174,13 +169,13 @@ async def generate_product_suggestions_and_swaps(
 
     if personalized_score < 55.0:
         verdict_status = "poor_match"
-        verdict_headline = f"Poor Fit for {goal_label} — Healthier Swaps Recommended"
+        verdict_headline = "Poor Fit — Better Swaps Available"
     elif personalized_score < 75.0:
         verdict_status = "moderate_match"
-        verdict_headline = f"Moderate Fit for {goal_label} — Ways to Improve or Swap"
+        verdict_headline = "Moderate Fit — Quick Tips & Swaps"
     else:
         verdict_status = "good_match"
-        verdict_headline = f"Strong Match for {goal_label} — Smart Pairing & Usage Tips"
+        verdict_headline = "Strong Match for Your Goals"
 
     # Try OpenAI first if API key is present
     if settings.OPENAI_API_KEY:
@@ -198,13 +193,13 @@ async def generate_product_suggestions_and_swaps(
                 return {
                     "verdict_status": verdict_status,
                     "verdict_headline": verdict_headline,
-                    "ai_suggestions": ai_res["ai_suggestions"][:5],
+                    "ai_suggestions": ai_res["ai_suggestions"][:3],
                     "alt_reasons": ai_res.get("alt_reasons", {}),
                 }
         except Exception:
             pass
 
-    # --- Intelligent Offline Personalized Suggestions Engine ---
+    # --- Pin-Pointed Offline Suggestion Generator (max 3 short bullets) ---
     suggestions: List[str] = []
     sugars = nutrition.get("sugars_g")
     sodium = nutrition.get("sodium_mg")
@@ -215,85 +210,72 @@ async def generate_product_suggestions_and_swaps(
     energy = nutrition.get("energy_kcal")
     ing_joined = " ".join(ingredients).lower()
 
-    # 1. Direct Alternative Swap Suggestion if product is poor/moderate and alternatives exist
+    # 1. Direct Alternative Swap Suggestion
     if top_alternatives:
         best_alt = top_alternatives[0]
-        second_alt = top_alternatives[1] if len(top_alternatives) > 1 else None
         if personalized_score < 75.0:
-            swap_names = f"{best_alt['name']}" + (f" or {second_alt['name']}" if second_alt else "")
             suggestions.append(
-                f"Smart Swap: Because {product_name} scored {personalized_score}/100 for {goal_label}, replace it with {swap_names} (scores {best_alt['personalized_score']}/100) for better alignment."
+                f"Smart Swap: Replace with {best_alt['name']} (Score {best_alt['personalized_score']}/100)."
             )
         else:
             suggestions.append(
-                f"Variety Option: You can also rotate {product_name} with {best_alt['name']} ({best_alt['personalized_score']}/100) to keep your micronutrient intake balanced."
+                f"Alternate Pick: Rotate with {best_alt['name']} ({best_alt['personalized_score']}/100) for variety."
             )
 
-    # 2. Sugar / Diabetes / Weight Management suggestions
+    # 2. Top Nutritional / Ingredient Action Point
     if sugars is not None and sugars > 12.0:
         if "diabetes_oriented" in active_goals or "low_sugar" in active_goals:
             suggestions.append(
-                f"Blood Sugar Protection: At {sugars}g sugar/100g, avoid eating this on an empty stomach. Pair a half-portion with unsweetened curd, soaked nuts, or roasted chana to slow glucose absorption."
+                f"Sugar Alert ({sugars}g/100g): Have half a serving with unsweetened curd or nuts."
             )
         else:
             suggestions.append(
-                f"Sugar Watch ({sugars}g/100g): Keep portions small and avoid pairing with sweet beverages; opt for whole fruit or unsweetened snacks when cravings hit."
+                f"Sugar Watch ({sugars}g/100g): Keep portion small; avoid pairing with sweet drinks."
             )
-    elif sugars is not None and sugars <= 3.0 and ("diabetes_oriented" in active_goals or "low_sugar" in active_goals):
+    elif (trans_fat is not None and trans_fat > 0.1) or "hydrogenated" in ing_joined:
         suggestions.append(
-            f"Low-Sugar Win ({sugars}g/100g): This stays within low-glycemic sugar limits—combine with fiber-rich vegetables or pulses for sustained energy."
-        )
-
-    # 3. Sodium / Heart Conscious suggestions
-    if sodium is not None and sodium > 500.0:
-        suggestions.append(
-            f"Sodium Balance ({sodium}mg/100g): Balance this salty item by keeping your next meal low-salt (fresh dal, home-cooked sabzi, cucumber/lemon) and drinking extra water."
-        )
-
-    # 4. Saturated / Trans Fat & Palm Oil / Maida label advice
-    if (trans_fat is not None and trans_fat > 0.1) or "hydrogenated" in ing_joined:
-        suggestions.append(
-            "Ingredient Alert (Trans/Hydrogenated Fats): Limit frequency and look for labels made with cold-pressed mustard, groundnut, or olive oil instead of hydrogenated oils."
+            "Fat Alert: Contains trans/hydrogenated fat — pick cold-pressed or nut-only options."
         )
     elif (sat_fat is not None and sat_fat > 5.0) or "palm" in ing_joined:
         suggestions.append(
-            f"Fat Quality Tip: Contains elevated saturated fat ({sat_fat or 'high'}g) or palm oil—prefer dry-roasted, baked, or nut/seed-based snacks over fried packaged foods."
+            f"Fat Watch ({sat_fat or 'High'}g sat fat): Prefer dry-roasted or palm-oil-free swaps."
+        )
+
+    if sodium is not None and sodium > 500.0:
+        suggestions.append(
+            f"Sodium ({sodium}mg/100g): Keep your next meal low-salt and drink extra water."
         )
 
     if "maida" in ing_joined or "refined wheat flour" in ing_joined:
         suggestions.append(
-            "Upgrade Refined Flour (Maida): Swap refined-flour snacks for whole-grain alternatives made with oats, ragi, jowar, bajra, or whole wheat chakki atta."
+            "Refined Flour: Choose whole-grain oats, millet, or multigrain alternatives."
         )
 
-    # 5. Protein & Fiber enrichment suggestion
     if (protein is not None and protein < 6.0) and ("high_protein" in active_goals or "weight_management" in active_goals):
-        protein_pair = "tofu, roasted chana, moong sprouts, or soya chunks" if "vegan" in prefs else "plain dahi, paneer, roasted chana, or boiled eggs"
+        protein_pair = "tofu or roasted chana" if "vegan" in prefs else "Greek yogurt, paneer, or roasted chana"
         suggestions.append(
-            f"Protein Boost Needed ({protein}g/100g): Pair or replace with {protein_pair} to hit your daily protein and satiety targets."
+            f"Low Protein ({protein}g): Pair with {protein_pair} for better satiety."
         )
     elif fiber is not None and fiber < 3.0:
         suggestions.append(
-            f"Add Missing Fiber ({fiber}g/100g): This item is low in fiber—add a handful of flax/chia seeds, salad greens, or whole pulses alongside it for better digestion."
+            f"Low Fiber ({fiber}g): Add chia/flax seeds or salad alongside."
         )
 
-    # 6. Portion / Caloric density / Lifestyle tip
     if energy is not None and energy > 420.0:
         suggestions.append(
-            f"Portion Control ({energy} kcal/100g): Pre-portion a small 25–30g serving into a bowl instead of eating directly from the pack to avoid accidental calorie overload."
+            f"Calorie Dense ({int(round(energy))} kcal/100g): Pre-portion a 25–30g serving."
         )
 
-    # Ensure at least 3 helpful suggestions even for minimal labels
     if len(suggestions) < 3:
         suggestions.append(
-            f"Check Serving Size vs. 100g: Nutrition panels list values per 100g—verify the actual pack weight and serving count before finishing the whole packet."
+            "Serving Check: Label numbers are per 100g — check actual packet serving weight."
         )
     if len(suggestions) < 3:
         suggestions.append(
-            "Whole-Food Rule: Aim for 80% minimally processed staples (dal, millets, curd, fruits, nuts) and keep packaged foods under 20% of daily intake."
+            "Balance Rule: Pair packaged items with fresh whole foods or plain protein."
         )
 
-    # Deduplicate while preserving order, max 5
-    deduped = list(dict.fromkeys(suggestions))[:5]
+    deduped = list(dict.fromkeys(suggestions))[:3]
 
     return {
         "verdict_status": verdict_status,

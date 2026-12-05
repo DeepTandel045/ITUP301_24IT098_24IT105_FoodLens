@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import { Camera, Keyboard, X, ShieldCheck, AlertCircle, Check, Sparkles, RefreshCw } from 'lucide-react';
+import { Camera, Keyboard, X, ShieldCheck, AlertCircle, Check, RefreshCw } from 'lucide-react';
 
 interface BarcodeScannerModalProps {
   isOpen: boolean;
@@ -462,7 +462,6 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({ isOpen
                       onClick={() => handleSelectSample(item.code)}
                       className="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all"
                     >
-                      <Sparkles className="w-3 h-3 text-emerald-600" />
                       <span>{item.label}</span>
                       <span className="font-mono text-[10px] text-slate-400">({item.code})</span>
                     </button>

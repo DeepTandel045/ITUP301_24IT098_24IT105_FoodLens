@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Scan, HeartPulse, ShieldAlert, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Scan, HeartPulse, ShieldAlert, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 interface LandingPageProps {
   onNavigate: (tab: string) => void;
@@ -12,7 +12,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
       {/* Hero Section (Soft Pop Digital Community) */}
       <section className="text-center py-10 px-4 space-y-6">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-extrabold text-xs uppercase tracking-wider shadow-xs">
-          <Sparkles className="w-4 h-4 text-emerald-600" /> Nutrition Intelligence Platform
+          <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Nutrition Intelligence Platform
         </div>
 
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-[#18181B] max-w-4xl mx-auto leading-tight tracking-tight">
@@ -26,7 +26,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate }) => {
         {/* Soft Pop Tag Filter Cloud */}
         <div className="flex flex-wrap justify-center items-center gap-2 pt-2 max-w-2xl mx-auto">
           <span className="pill-soft-pop pill-pop-lime cursor-default">
-            ✦ High Protein
+            High Protein
           </span>
           <span className="pill-soft-pop pill-pop-pink cursor-default">
             ♥ Zero Added Sugar

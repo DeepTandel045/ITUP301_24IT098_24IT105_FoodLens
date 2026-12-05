@@ -11,8 +11,7 @@ import {
   HelpCircle,
   Keyboard,
   Camera,
-  Tag,
-  Sparkles
+  Tag
 } from 'lucide-react';
 
 interface ScanPageProps {
@@ -383,7 +382,7 @@ export const ScanPage: React.FC<ScanPageProps> = ({ onNavigate }) => {
 
             <div className="space-y-1.5">
               <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <Tag className="w-3.5 h-3.5 text-amber-500" />
                 Brand Name (Optional)
               </label>
               <input

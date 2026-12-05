@@ -9,7 +9,7 @@ import {
   History as HistoryIcon, 
   User as UserIcon, 
   LogOut, 
-  Sparkles,
+  ListChecks,
   GitCompare,
   Moon,
   Sun
@@ -28,7 +28,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard, authRequired: true },
     { id: 'smart_basket', label: 'Smart Basket', icon: ShoppingBag, authRequired: false },
     { id: 'scan', label: 'Scan Food', icon: Scan, authRequired: false },
-    { id: 'my_lists', label: 'My Lists', icon: Sparkles, authRequired: false },
+    { id: 'my_lists', label: 'My Lists', icon: ListChecks, authRequired: false },
     { id: 'basket', label: 'Scan Basket', icon: ShoppingCart, authRequired: true },
     { id: 'compare', label: 'Compare', icon: GitCompare, authRequired: true },
     { id: 'history', label: 'History', icon: HistoryIcon, authRequired: true },
@@ -52,7 +52,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
             className="flex items-center gap-3 cursor-pointer group px-2"
           >
             <div className="w-10 h-10 rounded-2xl bg-[#635BFF] text-white flex items-center justify-center font-extrabold shadow-md shadow-[#635BFF]/20 group-hover:scale-105 transition-transform">
-              <Sparkles className="w-5 h-5 text-white" />
+              <Scan className="w-5 h-5 text-white" />
             </div>
             <div>
               <span className="text-2xl font-black text-[#17172B] tracking-tight block">FOODLENS</span>
@@ -194,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
           className="flex items-center gap-2 cursor-pointer active:scale-95 transition-transform"
         >
           <div className="w-8 h-8 rounded-xl bg-[#635BFF] text-white flex items-center justify-center font-extrabold text-xs shadow-xs">
-            <Sparkles className="w-4 h-4 text-white" />
+            <Scan className="w-4 h-4 text-white" />
           </div>
           <span className="text-xl font-black text-[#18181B] tracking-tight">FOODLENS</span>
         </div>
@@ -273,7 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab }) => {
             activeTab === 'my_lists' ? 'text-[#635BFF]' : 'text-[#64748B] hover:text-[#18181B]'
           }`}
         >
-          <Sparkles className="w-5 h-5" />
+          <ListChecks className="w-5 h-5" />
           <span className="text-[10px] font-bold mt-0.5">Lists</span>
         </button>
 

@@ -15,7 +15,6 @@ import {
   Check,
   Save,
   Utensils,
-  Sparkles,
   Info,
   Pencil,
   X,
@@ -210,7 +209,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             <p className="text-xs text-[#64748B] font-semibold">{user?.email}</p>
             <div className="flex items-center gap-2 pt-0.5 flex-wrap">
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <Sparkles className="w-3 h-3 text-emerald-600" /> {activeFlipItems.length} Active Targets
+                <Target className="w-3 h-3 text-emerald-600" /> {activeFlipItems.length} Active Targets
               </span>
               {saved && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#10B981]/30">
@@ -514,7 +513,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] shrink-0">
               <div>
                 <h3 className="text-base font-black text-[#18181B] flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-600" /> Edit Goals, Diet & Allergens
+                  <Pencil className="w-4 h-4 text-emerald-600" /> Edit Goals, Diet & Allergens
                 </h3>
                 <p className="text-xs text-[#64748B] font-medium">
                   Select one or more options. Changes update your flip cards and scoring engine immediately.

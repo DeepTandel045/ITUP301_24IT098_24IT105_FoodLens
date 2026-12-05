@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, ArrowRight, Check, HeartPulse, Utensils, ShieldAlert } from 'lucide-react';
+import { ArrowRight, Check, HeartPulse, Utensils, ShieldAlert } from 'lucide-react';
 
 interface OnboardingPageProps {
   onNavigate: (tab: string) => void;
@@ -86,7 +86,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigate }) =>
       
       <div className="text-center space-y-2">
         <div className="w-12 h-12 rounded-2xl bg-[#164B3A] text-white flex items-center justify-center font-black mx-auto">
-          <Sparkles className="w-6 h-6 text-[#DDF3E7]" />
+          <HeartPulse className="w-6 h-6 text-[#DDF3E7]" />
         </div>
         <h1 className="text-3xl font-black text-[#17201C] tracking-tight">Personalize Your FoodLens Engine</h1>
         <p className="text-xs text-[#5A6561] font-semibold">

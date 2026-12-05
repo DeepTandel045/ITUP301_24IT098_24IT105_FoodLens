@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Mail, Lock, User, AlertCircle } from 'lucide-react';
 
 interface RegisterPageProps {
   onNavigate: (tab: string) => void;
@@ -62,7 +62,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onNavigate }) => {
         
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-[#164B3A] text-white flex items-center justify-center font-black mx-auto">
-            <Sparkles className="w-6 h-6 text-[#DDF3E7]" />
+            <ShieldCheck className="w-6 h-6 text-[#DDF3E7]" />
           </div>
           <h1 className="text-2xl font-black text-[#17201C] tracking-tight">Create FoodLens Account</h1>
           <p className="text-xs text-[#5A6561] font-semibold">Join FoodLens for personalized food intelligence</p>

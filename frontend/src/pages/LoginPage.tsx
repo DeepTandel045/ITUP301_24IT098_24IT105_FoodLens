@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, Mail, Lock, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Mail, Lock, AlertCircle } from 'lucide-react';
 
 interface LoginPageProps {
   onNavigate: (tab: string) => void;
@@ -51,7 +51,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-[#164B3A] text-white flex items-center justify-center font-black mx-auto">
-            <Sparkles className="w-6 h-6 text-[#DDF3E7]" />
+            <ShieldCheck className="w-6 h-6 text-[#DDF3E7]" />
           </div>
           <h1 className="text-2xl font-black text-[#17201C] tracking-tight">Sign In to FoodLens</h1>
           <p className="text-xs text-[#5A6561] font-semibold">Enter your credentials to access your profile & scans</p>

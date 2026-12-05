@@ -279,8 +279,26 @@ async def get_product_alternatives(
             continue
 
         seen_names.add(name_key)
-        # Prioritize snack / dairy / ready-to-swap items slightly so chips/cookies swap cleanly to makhana/chana/curd/oats
-        swap_bonus = 6.0 if item.category in ("healthy_snacks", "nuts_seeds", "dairy_alternatives", "whole_grains") else 0.0
+        target_ctx = f"{target.name} {target.category}".lower()
+        is_target_staple_grain = any(k in target_ctx for k in ["atta", "flour", "dal", "lentil", "rice", "pasta", "noodle"])
+
+        # Exclude raw cooking flours / dry lentils when scanning snacks, spreads, cookies, drinks, etc.
+        if not is_target_staple_grain and item.category == "pulses_lentils":
+            continue
+        if not is_target_staple_grain and any(w in name_key for w in ["atta", "flour", "besan"]):
+            continue
+
+        # Context-aware swap bonus so spreads suggest spreads/snacks, drinks suggest drinks, etc.
+        swap_bonus = 0.0
+        if item.category in ("healthy_snacks", "nuts_seeds", "dairy_alternatives"):
+            swap_bonus += 8.0
+        if any(k in target_ctx for k in ["butter", "spread", "chocolate"]) and any(w in name_key for w in ["peanut butter", "hummus", "almond", "dark chocolate", "greek yogurt"]):
+            swap_bonus += 14.0
+        elif any(k in target_ctx for k in ["drink", "juice", "soda", "cola", "tea", "coffee", "milk"]) and any(w in name_key for w in ["kombucha", "electrolyte", "oat milk", "almond milk", "matcha", "shake"]):
+            swap_bonus += 14.0
+        elif any(k in target_ctx for k in ["chip", "cookie", "biscuit", "snack", "namkeen"]) and any(w in name_key for w in ["makhana", "chana", "multigrain", "rice cake", "protein bar", "trail mix"]):
+            swap_bonus += 12.0
+
         highlights = _compute_highlights(target_nutr_dict, nutr_dict)
         gain = round(score_res["personalized_score"] - target_personalized, 1)
         candidates_scored.append({
